@@ -1,16 +1,98 @@
 ---
+import CumbreVol4 from '../components/eventos/CumbreVol4.astro';
+import { cumbreRetumbeVol4 } from '../data/eventos/cumbre-retumbe-vol4';
+
+const { seo, theme, assets } = cumbreRetumbeVol4;
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="theme-color" content={theme.paperBg} />
+
+    <title>{seo.title}</title>
+    <meta name="description" content={seo.description} />
+
+    <!-- Open Graph / Social -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_CO" />
+    <meta property="og:title" content={seo.title} />
+    <meta property="og:description" content={seo.description} />
+    <meta property="og:image" content={seo.ogImage} />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+
+    <!-- Preload de fuentes reales (.otf) y assets principales del Hero -->
+    <link
+      rel="preload"
+      as="font"
+      type="font/otf"
+      href="/fonts/built%20titling%20bd.otf"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/otf"
+      href="/fonts/kenyan%20coffee%20rg.otf"
+      crossorigin
+    />
+    <link rel="preload" as="image" href={assets.titleGraphic} type="image/webp" />
+    <link rel="preload" as="image" href={assets.mountains} type="image/webp" />
+
+    <!-- Google Fonts: únicamente IBM Plex Mono para corchetes, precios e INFO -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <CumbreVol4 evento={cumbreRetumbeVol4} />
+  </body>
 </html>
+
+<style is:global>
+  @font-face {
+    font-family: 'Built Titling';
+    src: url('/fonts/built%20titling%20bd.otf') format('opentype');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: 'Kenyan Coffee';
+    src: url('/fonts/kenyan%20coffee%20rg.otf') format('opentype');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    overflow-x: hidden;
+    background-color: #e2dfcc;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  img,
+  svg {
+    max-width: 100%;
+  }
+</style>

@@ -1,0 +1,2553 @@
+This file is a merged representation of a subset of the codebase, containing files not matching ignore patterns, combined into a single document by Repomix.
+
+<file_summary>
+This section contains a summary of this file.
+
+<purpose>
+This file contains a packed representation of a subset of the repository's contents that is considered the most important context.
+It is designed to be easily consumable by AI systems for analysis, code review,
+or other automated processes.
+</purpose>
+
+<file_format>
+The content is organized as follows:
+1. This summary section
+2. Repository information
+3. Directory structure
+4. Repository files (if enabled)
+5. Multiple file entries, each consisting of:
+  - File path as an attribute
+  - Full contents of the file
+</file_format>
+
+<usage_guidelines>
+- This file should be treated as read-only. Any changes should be made to the
+  original repository files, not this packed version.
+- When processing this file, use the file path to distinguish
+  between different files in the repository.
+- Be aware that this file may contain sensitive information. Handle it with
+  the same level of security as you would the original repository.
+</usage_guidelines>
+
+<notes>
+- Some files may have been excluded based on .gitignore rules and Repomix's configuration
+- Binary files are not included in this packed representation. Please refer to the Repository Structure section for a complete list of file paths, including binary files
+- Files matching these patterns are excluded: public/**
+- Files matching patterns in .gitignore are excluded
+- Files matching default ignore patterns are excluded
+- Files are sorted by Git change count (files with more changes are at the bottom)
+</notes>
+
+</file_summary>
+
+<directory_structure>
+src/
+  components/
+    eventos/
+      CumbreVol4.astro
+  data/
+    eventos/
+      cumbre-retumbe-vol4.ts
+  pages/
+    index.astro
+.gitignore
+AGENTS.md
+astro.config.mjs
+package.json
+README.md
+tsconfig.json
+</directory_structure>
+
+<files>
+This section contains the contents of the repository's files.
+
+<file path="src/components/eventos/CumbreVol4.astro">
+---
+import type { EventoSoundSystemData } from '../../data/eventos/cumbre-retumbe-vol4';
+
+interface Props {
+  evento: EventoSoundSystemData;
+}
+
+const { evento } = Astro.props;
+const maskCssUrl = `url(${evento.assets.riverMask})`;
+---
+
+<div
+  class="cumbre-landing"
+  style={`
+    --paper-bg: ${evento.theme.paperBg};
+    --burnt-orange: ${evento.theme.burntOrange};
+    --forest-dark: ${evento.theme.forestDark};
+    --river-green: ${evento.theme.riverGreen};
+    --spruce-teal: ${evento.theme.spruceTeal};
+    --cream-light: ${evento.theme.creamLight};
+    --river-mask-image: ${maskCssUrl};
+  `}
+>
+  <!-- Textura fija de grano de papel en SVG (feTurbulence) -->
+  <svg class="paper-grain-overlay" aria-hidden="true" focusable="false">
+    <filter id="cumbre-paper-grain" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence
+        type="fractalNoise"
+        baseFrequency="0.78"
+        numOctaves="4"
+        seed="14"
+        stitchTiles="stitch"
+        result="noise"
+      />
+      <feColorMatrix type="saturate" values="0" in="noise" result="monoNoise" />
+      <feComponentTransfer in="monoNoise">
+        <feFuncA type="linear" slope="0.32" />
+      </feComponentTransfer>
+    </filter>
+    <rect width="100%" height="100%" filter="url(#cumbre-paper-grain)" />
+  </svg>
+
+  <!-- Viñeta sutil de cartel serigrafiado sobre papel crema -->
+  <div class="paper-vignette" aria-hidden="true"></div>
+
+  <!-- Encabezado: ALTIBAJO PRESENTA: -->
+  <header class="top-presenter" data-parallax="-0.025">
+    <div class="central-container presenter-inner">
+      <p class="presenter-lockup" aria-label="Altibajo presenta:">
+        {
+          evento.headerPresenter.svgAsset ? (
+            <img
+              src={evento.headerPresenter.svgAsset}
+              alt={evento.headerPresenter.brandMain}
+              class="presenter-svg"
+              width="2976"
+              height="923"
+            />
+          ) : (
+            <span class="presenter-brand">
+              <span class="presenter-word">{evento.headerPresenter.brandMain}</span>
+              <svg
+                class="presenter-cone-icon"
+                viewBox="0 0 32 26"
+                width="26"
+                height="21"
+                aria-hidden="true"
+              >
+                <path
+                  d="M3 10.5L13.5 4v18L3 15.5v-5z"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linejoin="round"
+                />
+                <ellipse
+                  cx="14"
+                  cy="13"
+                  rx="2.6"
+                  ry="8.5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                />
+                <path
+                  d="M19.5 8.2c2.2 2.4 2.2 7.2 0 9.6M23.5 5.6c3.5 3.9 3.5 10.9 0 14.8M27.5 3c4.6 5.4 4.6 14.6 0 20"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </span>
+          )
+        }
+        {
+          evento.headerPresenter.suffix && (
+            <span class="presenter-suffix">{evento.headerPresenter.suffix}</span>
+          )
+        }
+      </p>
+    </div>
+  </header>
+
+  <main class="evento-main">
+    <!-- Escenario escénico unificado (Cielo 100vw + Montañas 100vw + Río enmascarado + Niebla + Torre + Jaguar) -->
+    <section class="scenic-stage" aria-label={evento.title.fullText}>
+      <div class="scenic-canvas">
+        <!-- Capa 1: Cielo / neblina verde oscura 100vw detrás de las montañas -->
+        <div class="sky-backdrop" data-parallax="0.26" aria-hidden="true">
+          <div class="sky-mist-glow"></div>
+        </div>
+
+        <!-- Capa 2: Río verde agua recortado con máscara orgánica en S (rio-mascara-clean.webp) -->
+        <div class="river-anchor" aria-hidden="true">
+          <div class="river-parallax" data-parallax="0.025">
+            <div class="river-masked">
+              <img
+                src={evento.assets.riverWater}
+                alt=""
+                class="river-img"
+                width="3510"
+                height="3958"
+              />
+              <div class="river-shimmer"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Capa 3: Montañas 21:9 sangrando a 100vw -->
+        <div class="mountains-anchor" aria-hidden="true">
+          <div class="mountains-parallax" data-parallax="0.18">
+            <img
+              src={evento.assets.mountains}
+              alt=""
+              class="mountains-img"
+              width="5692"
+              height="2440"
+              fetchpriority="high"
+            />
+          </div>
+        </div>
+
+        <!-- Capa 3.5: Primera capa horizontal de neblina húmeda cruzando la base de las montañas -->
+        <div class="valley-fog valley-fog-deep" aria-hidden="true"></div>
+
+        <!-- Capa 4: Bloque unificado (Humo + Torre SoundSystem + Bocinas + BASS SESSION / 8PM - 4AM) -->
+        <div class="tower-anchor">
+          <div class="tower-parallax" data-parallax="0.07">
+            <!-- Vapor saliendo desde la cima del SoundSystem hacia el orbe VOL. 4 -->
+            <div class="smoke-emitter" aria-hidden="true">
+              <span class="smoke-plume plume-1"></span>
+              <span class="smoke-plume plume-2"></span>
+              <span class="smoke-plume plume-3"></span>
+              <span class="smoke-plume plume-4"></span>
+            </div>
+
+            <div class="tower-crop" role="img" aria-label="Torre de madera La Perla Soundsystem">
+              <img
+                src={evento.assets.soundSystemTower}
+                alt=""
+                class="tower-svg-base"
+                width="1366"
+                height="768"
+              />
+              <img
+                src={evento.assets.soundSystemSpeakers}
+                alt=""
+                class="tower-svg-speakers"
+                width="1366"
+                height="768"
+              />
+            </div>
+            <div class="tower-water-reflection" aria-hidden="true"></div>
+
+            <!-- Vinculado a la base de la torre: se posiciona y hace parallax como una sola unidad -->
+            <div class="session-anchor">
+              <p class="hero-session">
+                <span class="session-title">{evento.heroInfo.session.title}</span>
+                <span class="session-hours">{evento.heroInfo.session.schedule}</span>
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Capa 4.5: Segunda capa horizontal de bruma sobre la parte alta del río y faldas -->
+        <div class="valley-fog valley-fog-surface" aria-hidden="true"></div>
+
+        <!-- Capa 5: Título CUMBRE / RETUMBE + Orbe brillante VOL. 4 en HTML/CSS -->
+        <div class="title-anchor">
+          <div class="title-parallax" data-parallax="-0.055">
+            <h1 class="title-lockup">
+              <span class="sr-only">{evento.title.fullText} {evento.title.orbLabel}</span>
+              <img
+                src={evento.assets.titleGraphic}
+                alt=""
+                aria-hidden="true"
+                class="title-img"
+                width="3692"
+                height="553"
+                fetchpriority="high"
+              />
+              <span class="vol-orb" aria-hidden="true">
+                <span class="vol-orb-text">{evento.title.orbLabel}</span>
+              </span>
+            </h1>
+          </div>
+        </div>
+
+        <!-- Capa 6: Textos Hero (DUITAMA / BOYACÁ, SÁBADO / 16 / ENERO, BASS SESSION / 8PM - 4AM) -->
+        <div class="hero-copy-layer">
+          <div class="central-container hero-copy-grid">
+            <div class="hero-side hero-side-left" data-parallax="-0.06">
+              <p class="hero-location">
+                <span class="hero-light">{evento.heroInfo.location.city}</span>
+                <span class="hero-orange">{evento.heroInfo.location.department}</span>
+              </p>
+            </div>
+
+            <div class="hero-side hero-side-right" data-parallax="-0.06">
+              <p class="hero-date">
+                <span class="hero-light">{evento.heroInfo.date.dayName}</span>
+                <span class="hero-orange hero-day-num">{evento.heroInfo.date.dayNumber}</span>
+                <span class="hero-orange">{evento.heroInfo.date.month}</span>
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Capa 7: Jaguar nadando en el río -->
+        <div class="jaguar-anchor" aria-hidden="true">
+          <div class="jaguar-parallax" data-parallax="-0.11">
+            <div class="jaguar-crop">
+              <img
+                src={evento.assets.jaguar}
+                alt=""
+                class="jaguar-img"
+                width="3056"
+                height="1553"
+                loading="eager"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Capa 8 (Desktop/Tablet): Bloques laterales flanqueando al jaguar en el río -->
+        <div class="mid-flanks-desktop">
+          <div class="central-container mid-flanks-grid">
+            <div class="flank-block flank-left" data-parallax="-0.04" data-reveal="left">
+              <h2 class="flank-heading">{evento.experience.visuals.heading}</h2>
+              <p class="flank-sub">{evento.experience.visuals.artist}</p>
+            </div>
+
+            <div class="flank-spacer" aria-hidden="true"></div>
+
+            <div class="flank-block flank-right" data-parallax="-0.04" data-reveal="right">
+              <h2 class="flank-heading flank-heading-lg">{evento.experience.zones.heading}</h2>
+              <ul class="zones-list">
+                {
+                  evento.experience.zones.items.map((item) => (
+                    <li class:list={['zone-item', { 'zone-highlight': item.highlight }]}>
+                      {item.label}
+                    </li>
+                  ))
+                }
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- En móvil (< 768px): Bloques laterales fluyen limpio debajo del jaguar sin taparlo -->
+      <div class="central-container mid-flanks-mobile">
+        <div class="flank-block flank-left" data-reveal="left">
+          <h2 class="flank-heading">{evento.experience.visuals.heading}</h2>
+          <p class="flank-sub">{evento.experience.visuals.artist}</p>
+        </div>
+
+        <div class="flank-block flank-right" data-reveal="right">
+          <h2 class="flank-heading flank-heading-lg">{evento.experience.zones.heading}</h2>
+          <ul class="zones-list">
+            {
+              evento.experience.zones.items.map((item) => (
+                <li class:list={['zone-item', { 'zone-highlight': item.highlight }]}>
+                  {item.label}
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sección LINEUP en patrón zigzag fiel al flyer -->
+    <section class="lineup-section" aria-labelledby="lineup-heading">
+      <div class="central-container">
+        <h2 id="lineup-heading" class="lineup-title" data-reveal="up">
+          {evento.lineup.heading}
+        </h2>
+
+        <ol class="lineup-zigzag">
+          {
+            evento.lineup.artists.map((artist, idx) => (
+              <li
+                class:list={[
+                  'lineup-item',
+                  `is-${artist.side}`,
+                  `tier-${artist.tier ?? 'resident'}`,
+                ]}
+                data-reveal={artist.side}
+                style={`--stagger-idx: ${idx};`}
+              >
+                <div class="artist-card">
+                  <span class="artist-origin">{artist.origin}</span>
+                  <h3 class="artist-name">{artist.name}</h3>
+                  <span class="artist-rule" aria-hidden="true" />
+                  <p class="artist-tags">
+                    {artist.tags.map((tag) => (
+                      <span class="artist-tag">{tag}</span>
+                    ))}
+                  </p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer: 3 columnas en desktop, apilado limpio en móvil + barra WhatsApp -->
+  <footer class="evento-footer">
+    <div class="central-container">
+      <div class="footer-columns" data-reveal="up">
+        <!-- Columna Izquierda: LUGAR -->
+        <div class="footer-col footer-venue">
+          <h2 class="venue-heading">{evento.footer.venue.heading}</h2>
+          <p class="venue-lines">
+            {
+              evento.footer.venue.lines.map((line) => (
+                <span class="venue-line">{line}</span>
+              ))
+            }
+          </p>
+        </div>
+
+        <!-- Columna Central: AMPLIFICA: La PERLA SOUNDSYSTEM -->
+        <div class="footer-col footer-amplifier">
+          {
+            evento.footer.amplifier.prefix && (
+              <p class="amplifier-prefix">{evento.footer.amplifier.prefix}</p>
+            )
+          }
+          {
+            evento.footer.amplifier.svgAsset ? (
+              <img
+                src={evento.footer.amplifier.svgAsset}
+                alt={`${evento.footer.amplifier.brandAccent ?? ''} ${evento.footer.amplifier.brandMain} ${evento.footer.amplifier.brandSub ?? ''}`.trim()}
+                class="amplifier-svg"
+                width="3000"
+                height="3000"
+              />
+            ) : (
+              <div class="la-perla-stamp" aria-label="La Perla Soundsystem">
+                <div class="stamp-rays-top" aria-hidden="true">
+                  <span />
+                  <span />
+                  <span />
+                  <span />
+                </div>
+                <span class="stamp-la">{evento.footer.amplifier.brandAccent}</span>
+                <div class="stamp-perla-row">
+                  <span class="side-rays side-rays-left" aria-hidden="true">
+                    <i />
+                    <i />
+                  </span>
+                  <span class="stamp-perla">{evento.footer.amplifier.brandMain}</span>
+                  <span class="side-rays side-rays-right" aria-hidden="true">
+                    <i />
+                    <i />
+                  </span>
+                </div>
+                <span class="stamp-sub">{evento.footer.amplifier.brandSub}</span>
+              </div>
+            )
+          }
+        </div>
+
+        <!-- Columna Derecha: Etapas de boletería -->
+        <div class="footer-col footer-tickets">
+          <ul class="tickets-list">
+            {
+              evento.footer.tickets.map((stage) => (
+                <li class="ticket-item">
+                  <div class="ticket-main">
+                    <span class="ticket-label">{stage.label}</span>
+                    <span class="ticket-price">{stage.price}</span>
+                  </div>
+                  {stage.note && <span class="ticket-note">{stage.note}</span>}
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+
+      <!-- Pie final: enlaces clicables a WhatsApp -->
+      <div class="footer-info-bar">
+        <p class="info-contacts">
+          <span class="info-label">{evento.footer.infoLabel}</span>
+          {
+            evento.footer.contacts.map((contact, idx) => (
+              <>
+                {idx > 0 && <span class="info-sep" aria-hidden="true"> / </span>}
+                <a
+                  href={contact.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="info-wa-link"
+                  aria-label={`Escribir por WhatsApp al ${contact.display}`}
+                >
+                  {contact.display}
+                </a>
+              </>
+            ))
+          }
+        </p>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<script>
+  // Parallax suave a 60fps con translate3d + requestAnimationFrame e IntersectionObserver para entradas
+  const initCumbreInteractions = () => {
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // 1. Scroll-reveal suave para lineup y bloques informativos
+    const revealNodes = document.querySelectorAll<HTMLElement>('[data-reveal]');
+    if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+      revealNodes.forEach((el) => el.classList.add('is-visible'));
+    } else {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              observer.unobserve(entry.target);
+            }
+          }
+        },
+        { rootMargin: '0px 0px -8% 0px', threshold: 0.08 }
+      );
+      revealNodes.forEach((el) => observer.observe(el));
+    }
+
+    // 2. Parallax multicapa con rAF y mayor separación de planos
+    if (prefersReducedMotion) return;
+
+    const parallaxNodes = Array.from(
+      document.querySelectorAll<HTMLElement>('[data-parallax]')
+    ).map((el) => ({
+      el,
+      speed: parseFloat(el.dataset.parallax || '0'),
+    }));
+
+    if (!parallaxNodes.length) return;
+
+    let ticking = false;
+    let maxTravel = window.innerWidth < 768 ? 60 : 160;
+
+    const updateParallax = () => {
+      const scrollY = window.scrollY || window.pageYOffset;
+      const mobileFactor = window.innerWidth < 768 ? 0.56 : 1;
+
+      for (let i = 0; i < parallaxNodes.length; i++) {
+        const item = parallaxNodes[i];
+        const rawOffset = scrollY * item.speed * mobileFactor;
+        const clampedOffset = Math.max(-maxTravel, Math.min(maxTravel, rawOffset));
+        item.el.style.transform = `translate3d(0, ${clampedOffset.toFixed(2)}px, 0)`;
+      }
+      ticking = false;
+    };
+
+    const requestTick = () => {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(updateParallax);
+      }
+    };
+
+    window.addEventListener('scroll', requestTick, { passive: true });
+    window.addEventListener(
+      'resize',
+      () => {
+        maxTravel = window.innerWidth < 768 ? 60 : 160;
+        requestTick();
+      },
+      { passive: true }
+    );
+
+    updateParallax();
+  };
+
+  initCumbreInteractions();
+</script>
+
+<style>
+  .cumbre-landing {
+    --font-display: 'Built Titling', 'Anton', sans-serif;
+    --font-condensed: 'Kenyan Coffee', 'Oswald', sans-serif;
+    --font-mono: 'IBM Plex Mono', 'Space Mono', ui-monospace, monospace;
+
+    position: relative;
+    min-height: 100vh;
+    width: 100%;
+    overflow-x: clip;
+    background-color: var(--paper-bg);
+    background-image:
+      radial-gradient(ellipse 90% 45% at 50% 18%, rgba(240, 238, 224, 0.55) 0%, transparent 70%),
+      radial-gradient(ellipse 75% 50% at 15% 65%, rgba(208, 203, 178, 0.36) 0%, transparent 70%),
+      radial-gradient(ellipse 80% 55% at 85% 82%, rgba(205, 199, 173, 0.38) 0%, transparent 72%);
+    color: var(--forest-dark);
+  }
+
+  /* Grano de papel fijo (SVG feTurbulence) */
+  .paper-grain-overlay {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 60;
+    mix-blend-mode: multiply;
+    opacity: 0.48;
+  }
+
+  .paper-vignette {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 59;
+    box-shadow: inset 0 0 95px rgba(74, 68, 46, 0.14);
+  }
+
+  .central-container {
+    width: 100%;
+    max-width: 1120px;
+    margin-inline: auto;
+    padding-inline: clamp(1rem, 3.5vw, 2.5rem);
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* ==========================================================================
+     ENCABEZADO: ALTIBAJO PRESENTA:
+     ========================================================================== */
+  .top-presenter {
+    position: relative;
+    z-index: 12;
+    padding-top: clamp(0.85rem, 2vw, 1.5rem);
+    padding-bottom: clamp(0.35rem, 0.8vw, 0.6rem);
+    will-change: transform;
+  }
+
+  .presenter-inner {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .presenter-lockup {
+    margin: 0;
+    display: inline-flex;
+    align-items: flex-end;
+    gap: clamp(0.45rem, 0.9vw, 0.7rem);
+    color: var(--forest-dark);
+  }
+
+  .presenter-svg {
+    display: block;
+    height: clamp(24px, 3vw, 38px);
+    width: auto;
+    object-fit: contain;
+    opacity: 0.9;
+    user-select: none;
+  }
+
+  .presenter-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.22rem;
+  }
+
+  .presenter-word {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: clamp(0.85rem, 1.5vw, 1.15rem);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  .presenter-cone-icon {
+    color: var(--forest-dark);
+    transform: translateY(-1px);
+  }
+
+  .presenter-suffix {
+    font-family: var(--font-condensed);
+    font-weight: 400;
+    font-size: clamp(0.95rem, 1.5vw, 1.24rem);
+    line-height: 1;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--forest-dark);
+    padding-bottom: 0.14em;
+  }
+
+  /* ==========================================================================
+     ESCENARIO ESCÉNICO (HERO + MONTAÑAS 100VW + RÍO + NIEBLA + TORRE + JAGUAR)
+     ========================================================================== */
+  .scenic-stage {
+    --M: max(100vw, min(208vw, 1180px));
+    --mtn-h: calc(var(--M) * 0.42867);
+    --mtn-top: clamp(0rem, 0.8vw, 0.75rem);
+
+    --river-w: calc(var(--M) * 0.672);
+    --river-h: calc(var(--river-w) * 1.0895);
+    --river-top: calc(var(--mtn-top) + var(--mtn-h) * 0.115);
+
+    --tower-w: min(calc(var(--M) * 0.124), 285px);
+    --tower-h: calc(var(--tower-w) * 1.2756);
+    --tower-base-top: calc(var(--mtn-top) + var(--mtn-h) * 0.655 - var(--tower-h));
+
+    /*
+     * AJUSTE VERTICAL DEL BLOQUE SOUND SYSTEM (Torre + Bocinas + Humo + BASS SESSION):
+     * Sube o baja este valor (ej. 16px, 32px, 44px o -10px) para asentar el bloque sobre el río.
+     * El título CUMBRE RETUMBE + VOL. 4 está desacoplado y NO se moverá al cambiar esta variable.
+     */
+    --tower-y-offset: clamp(20px, 2.3vw, 36px);
+    --tower-top: calc(var(--tower-base-top) + var(--tower-y-offset));
+
+    --title-w: min(calc(var(--M) * 0.485), calc(100vw - 1.4rem), 860px);
+    --title-h: calc(var(--title-w) * 0.14978);
+    /* Posición fija del título (anclada a --tower-base-top, independiente de --tower-y-offset) */
+    --title-top: max(0.15rem, calc(var(--tower-base-top) - var(--title-h) * 0.85));
+
+    --jaguar-w: min(calc(var(--M) * 0.184), 350px);
+    --jaguar-h: calc(var(--jaguar-w) * 1.1885);
+    --jaguar-top: calc(var(--river-top) + var(--river-h) * 0.482);
+
+    position: relative;
+    width: 100%;
+    overflow-x: clip;
+  }
+
+  .scenic-canvas {
+    position: relative;
+    width: 100%;
+    height: calc(var(--river-top) + var(--river-h));
+  }
+
+  /* 1. Cielo / neblina verde oscura 100vw con margen superior extra para parallax amplio */
+  .sky-backdrop {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(var(--mtn-top) - 2.75rem);
+    height: calc(var(--mtn-h) * 0.77 + 2.75rem);
+    width: 100vw;
+    z-index: 1;
+    pointer-events: none;
+    will-change: transform;
+    background:
+      radial-gradient(
+        ellipse 58% 64% at 50% 72%,
+        rgba(143, 199, 176, 0.8) 0%,
+        rgba(76, 118, 92, 0.62) 44%,
+        rgba(31, 51, 32, 0) 86%
+      ),
+      linear-gradient(
+        180deg,
+        rgba(226, 223, 204, 0) 0%,
+        rgba(46, 70, 46, 0.45) 11%,
+        #263b25 26%,
+        #1b2d1c 56%,
+        #4c7559 80%,
+        rgba(143, 199, 176, 0) 100%
+      );
+  }
+
+  .sky-mist-glow {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 40% 45% at 22% 45%, rgba(28, 46, 27, 0.5), transparent 75%),
+      radial-gradient(ellipse 40% 45% at 78% 45%, rgba(28, 46, 27, 0.5), transparent 75%);
+  }
+
+  /* 2. Río con máscara orgánica en S */
+  .river-anchor {
+    position: absolute;
+    top: var(--river-top);
+    left: calc(50% - var(--M) * 0.005);
+    width: var(--river-w);
+    height: var(--river-h);
+    transform: translateX(-50%);
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .river-parallax {
+    width: 100%;
+    height: 100%;
+    will-change: transform;
+  }
+
+  .river-masked {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    -webkit-mask-image: var(--river-mask-image);
+    mask-image: var(--river-mask-image);
+    -webkit-mask-size: 100% 100%;
+    mask-size: 100% 100%;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+  }
+
+  .river-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+    filter: saturate(1.06) contrast(1.02);
+  }
+
+  .river-shimmer {
+    position: absolute;
+    inset: 28% 12% 4% 12%;
+    background: radial-gradient(
+      ellipse 52% 36% at 50% 34%,
+      rgba(229, 247, 232, 0.24) 0%,
+      rgba(143, 199, 176, 0.08) 55%,
+      transparent 80%
+    );
+    mix-blend-mode: screen;
+    animation: waterBreath 6.5s ease-in-out infinite alternate;
+  }
+
+  /* 3. Montañas 21:9 sangrando a 100vw (con scale + suavizado superior para evitar borde vacío en parallax) */
+  .mountains-anchor {
+    position: absolute;
+    top: var(--mtn-top);
+    left: 50%;
+    width: var(--M);
+    height: var(--mtn-h);
+    transform: translateX(-50%);
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  .mountains-parallax {
+    width: 100%;
+    height: 100%;
+    will-change: transform;
+  }
+
+  .mountains-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+    transform: scale(1.055);
+    transform-origin: 50% 62%;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.72) 2.5%, #000 5.5%, #000 100%);
+    mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.72) 2.5%, #000 5.5%, #000 100%);
+  }
+
+  /* 3.5 & 4.5. Capas horizontales de neblina de montaña y bruma húmeda de río */
+  .valley-fog {
+    position: absolute;
+    left: -18vw;
+    width: 136vw;
+    pointer-events: none;
+    mix-blend-mode: screen;
+    will-change: transform, opacity;
+  }
+
+  .valley-fog-deep {
+    top: calc(var(--mtn-top) + var(--mtn-h) * 0.44);
+    height: calc(var(--mtn-h) * 0.48);
+    z-index: 4;
+    background:
+      radial-gradient(
+        ellipse 34% 46% at 28% 52%,
+        rgba(222, 242, 226, 0.34) 0%,
+        rgba(164, 212, 189, 0.16) 52%,
+        transparent 80%
+      ),
+      radial-gradient(
+        ellipse 38% 52% at 52% 48%,
+        rgba(232, 247, 234, 0.38) 0%,
+        rgba(155, 208, 184, 0.18) 55%,
+        transparent 82%
+      ),
+      radial-gradient(
+        ellipse 34% 44% at 74% 55%,
+        rgba(220, 240, 225, 0.32) 0%,
+        rgba(164, 212, 189, 0.14) 50%,
+        transparent 78%
+      );
+    filter: blur(22px);
+    animation: valleyFogDriftEast 17s ease-in-out infinite alternate;
+  }
+
+  .valley-fog-surface {
+    top: calc(var(--mtn-top) + var(--mtn-h) * 0.58);
+    height: calc(var(--mtn-h) * 0.44);
+    z-index: 5;
+    background:
+      radial-gradient(
+        ellipse 30% 44% at 36% 56%,
+        rgba(234, 248, 236, 0.28) 0%,
+        rgba(176, 220, 198, 0.12) 56%,
+        transparent 82%
+      ),
+      radial-gradient(
+        ellipse 32% 48% at 64% 50%,
+        rgba(234, 248, 236, 0.3) 0%,
+        rgba(176, 220, 198, 0.13) 56%,
+        transparent 82%
+      );
+    filter: blur(26px);
+    animation: valleyFogDriftWest 22s ease-in-out infinite alternate;
+  }
+
+  /* 4. Torre SoundSystem + Bocinas animadas + Humo/Vapor CSS + BASS SESSION */
+  .tower-anchor {
+    position: absolute;
+    top: var(--tower-top);
+    left: 50%;
+    width: var(--tower-w);
+    height: var(--tower-h);
+    transform: translateX(-50%);
+    z-index: 7;
+    pointer-events: none;
+  }
+
+  .tower-parallax {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    will-change: transform;
+  }
+
+  .smoke-emitter {
+    position: absolute;
+    left: -35%;
+    right: -35%;
+    top: -36%;
+    height: 75%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .smoke-plume {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle,
+      rgba(232, 245, 228, 0.64) 0%,
+      rgba(176, 214, 189, 0.36) 44%,
+      rgba(143, 199, 176, 0) 74%
+    );
+    filter: blur(8px);
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+
+  .plume-1 {
+    width: 66%;
+    height: 58%;
+    left: 17%;
+    bottom: 24%;
+    animation: vaporRiseLeft 6.2s ease-out infinite;
+  }
+
+  .plume-2 {
+    width: 72%;
+    height: 62%;
+    left: 14%;
+    bottom: 20%;
+    animation: vaporRiseRight 7.4s ease-out 1.8s infinite;
+  }
+
+  .plume-3 {
+    width: 58%;
+    height: 52%;
+    left: 21%;
+    bottom: 28%;
+    animation: vaporRiseCenter 5.6s ease-out 3.4s infinite;
+  }
+
+  .plume-4 {
+    width: 86%;
+    height: 56%;
+    left: 7%;
+    bottom: 12%;
+    filter: blur(11px);
+    animation: vaporAura 4.8s ease-in-out infinite alternate;
+  }
+
+  /* Recorte exacto [443..922, 78..689] + variables de ajuste fino para las bocinas */
+  .tower-crop {
+    --speakers-offset-x: 0%;
+    --speakers-offset-y: -11.5%;
+
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    filter: drop-shadow(0 8px 14px rgba(18, 32, 20, 0.32));
+  }
+
+  .tower-svg-base,
+  .tower-svg-speakers {
+    position: absolute;
+    width: 285.177%;
+    height: 125.696%;
+    max-width: none;
+    display: block;
+    user-select: none;
+  }
+
+  .tower-svg-base {
+    left: -92.484%;
+    top: -12.766%;
+  }
+
+  .tower-svg-speakers {
+    left: calc(-92.484% + var(--speakers-offset-x));
+    top: calc(-12.766% + var(--speakers-offset-y));
+    z-index: 3;
+    /* Centro geométrico exacto de los dos conos circulares de bajo en el viewBox 1366x768 */
+    transform-origin: 49.96% 70.31%;
+    will-change: transform;
+    animation: subBassThump 1.75s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+
+  .tower-water-reflection {
+    position: absolute;
+    left: 4%;
+    right: 4%;
+    bottom: -6%;
+    height: 12%;
+    border-radius: 50%;
+    background: radial-gradient(
+      ellipse at center,
+      rgba(34, 54, 34, 0.38) 0%,
+      rgba(196, 140, 74, 0.16) 52%,
+      transparent 80%
+    );
+    filter: blur(3px);
+    z-index: 1;
+  }
+
+  /* 5. Título CUMBRE RETUMBE + Orbe brillante VOL. 4 */
+  .title-anchor {
+    position: absolute;
+    top: var(--title-top);
+    left: 50%;
+    width: var(--title-w);
+    transform: translateX(-50%);
+    z-index: 8;
+  }
+
+  .title-parallax {
+    width: 100%;
+    will-change: transform;
+  }
+
+  .title-lockup {
+    position: relative;
+    margin: 0;
+    width: 100%;
+    aspect-ratio: 3692 / 553;
+    container-type: inline-size;
+    filter: drop-shadow(0 6px 14px rgba(15, 26, 15, 0.38));
+  }
+
+  .title-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    user-select: none;
+  }
+
+  /* Orbe central VOL. 4 exactamente alineado sobre la esfera */
+  .vol-orb {
+    position: absolute;
+    left: 49.82%;
+    top: 43.8%;
+    width: 12.08%;
+    aspect-ratio: 1 / 1;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(
+      circle at 38% 32%,
+      #ffffff 0%,
+      #f6fbf0 32%,
+      #cbe7d3 64%,
+      #84b596 88%,
+      #344f38 100%
+    );
+    border: max(1.5px, 0.28cqi) solid #22331f;
+    box-shadow:
+      0 0 22px rgba(182, 235, 202, 0.55),
+      0 0 42px rgba(143, 199, 176, 0.32),
+      inset 0 -4px 9px rgba(45, 79, 54, 0.35),
+      inset 0 3px 7px rgba(255, 255, 255, 0.9);
+    overflow: hidden;
+  }
+
+  .vol-orb::before {
+    content: '';
+    position: absolute;
+    top: 7%;
+    left: 16%;
+    width: 52%;
+    height: 28%;
+    border-radius: 50%;
+    background: radial-gradient(
+      ellipse at center,
+      rgba(255, 255, 255, 0.92) 0%,
+      rgba(255, 255, 255, 0) 75%
+    );
+    transform: rotate(-16deg);
+    pointer-events: none;
+  }
+
+  .vol-orb-text {
+    position: relative;
+    z-index: 1;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(0.68rem, 3.8cqi, 2.05rem);
+    line-height: 1;
+    letter-spacing: 0.03em;
+    color: #20311d;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transform: translateY(2%);
+  }
+
+  /* 6. Textos Hero (DUITAMA / BOYACÁ, SÁBADO / 16 / ENERO, BASS SESSION) */
+  .hero-copy-layer {
+    position: absolute;
+    top: calc(var(--mtn-top) + var(--mtn-h) * 0.35);
+    left: 0;
+    right: 0;
+    z-index: 9;
+    pointer-events: none;
+  }
+
+  .hero-copy-grid {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  .hero-side {
+    pointer-events: auto;
+    will-change: transform;
+    max-width: 35%;
+  }
+
+  .hero-side-left {
+    text-align: center;
+    padding-left: clamp(0rem, 2.5vw, 2rem);
+  }
+
+  .hero-side-right {
+    text-align: center;
+    padding-right: clamp(0rem, 2.5vw, 2rem);
+  }
+
+  .hero-location,
+  .hero-date {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-family: var(--font-display);
+    font-weight: 700;
+    text-transform: uppercase;
+    line-height: 0.92;
+    letter-spacing: 0.025em;
+  }
+
+  .hero-light {
+    color: var(--cream-light);
+    font-size: clamp(1.55rem, 5vw, 3.95rem);
+    text-shadow:
+      0 2px 10px rgba(14, 25, 14, 0.58),
+      0 1px 2px rgba(14, 25, 14, 0.75);
+  }
+
+  .hero-orange {
+    color: var(--burnt-orange);
+    font-size: clamp(1.48rem, 4.6vw, 3.65rem);
+    margin-top: 0.05em;
+    text-shadow:
+      0 2px 10px rgba(14, 25, 14, 0.62),
+      0 1px 2px rgba(14, 25, 14, 0.8);
+  }
+
+  .hero-day-num {
+    font-size: clamp(1.42rem, 4.3vw, 3.35rem);
+    margin-block: 0.05em;
+  }
+
+  /* BASS SESSION / 8PM - 4AM anclado directamente a la base de la torre */
+  .session-anchor {
+    position: absolute;
+    top: calc(100% + clamp(0.2rem, 0.55vw, 0.5rem));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 4;
+    width: min(92vw, 520px);
+    text-align: center;
+    pointer-events: auto;
+  }
+
+  .hero-session {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-transform: uppercase;
+  }
+
+  .session-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.55rem, 4.1vw, 3.25rem);
+    line-height: 0.94;
+    letter-spacing: 0.03em;
+    color: var(--cream-light);
+    text-shadow:
+      0 2px 9px rgba(24, 52, 42, 0.46),
+      0 1px 2px rgba(20, 42, 33, 0.55);
+  }
+
+  .session-hours {
+    margin-top: 0.1em;
+    font-family: var(--font-condensed);
+    font-weight: 400;
+    font-size: clamp(1.05rem, 2.15vw, 1.72rem);
+    line-height: 1.02;
+    letter-spacing: 0.08em;
+    color: #2c554c;
+    text-shadow: 0 1px 6px rgba(228, 242, 232, 0.55);
+  }
+
+  /* 7. Jaguar en el río (recortando el 42.69% izquierdo útil de jaguar.webp) */
+  .jaguar-anchor {
+    position: absolute;
+    top: var(--jaguar-top);
+    left: calc(50% - var(--M) * 0.024);
+    width: var(--jaguar-w);
+    height: var(--jaguar-h);
+    transform: translateX(-50%);
+    z-index: 6;
+    pointer-events: none;
+  }
+
+  .jaguar-parallax {
+    width: 100%;
+    height: 100%;
+    will-change: transform;
+  }
+
+  .jaguar-crop {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    filter: drop-shadow(0 8px 14px rgba(27, 56, 44, 0.24));
+  }
+
+  .jaguar-img {
+    display: block;
+    width: 234.176%;
+    height: 100%;
+    max-width: none;
+    user-select: none;
+  }
+
+  /* 8. Sección media flanqueando al jaguar (VISUALES / ZONAS DE:) */
+  .mid-flanks-desktop {
+    position: absolute;
+    top: calc(var(--river-top) + var(--river-h) * 0.61);
+    left: 0;
+    right: 0;
+    z-index: 9;
+    pointer-events: none;
+  }
+
+  .mid-flanks-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 34%) minmax(0, 1fr);
+    align-items: start;
+    gap: 1rem;
+  }
+
+  .mid-flanks-mobile {
+    display: none;
+  }
+
+  .flank-block {
+    pointer-events: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    will-change: transform;
+  }
+
+  .flank-left {
+    justify-self: start;
+    padding-left: clamp(0rem, 1.5vw, 1.25rem);
+  }
+
+  .flank-right {
+    justify-self: end;
+    padding-right: clamp(0rem, 1.5vw, 1.25rem);
+  }
+
+  .flank-heading {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.75rem, 3.6vw, 2.95rem);
+    line-height: 0.94;
+    letter-spacing: 0.025em;
+    color: var(--burnt-orange);
+    text-transform: uppercase;
+  }
+
+  .flank-heading-lg {
+    font-size: clamp(1.95rem, 4.15vw, 3.45rem);
+  }
+
+  .flank-sub {
+    margin: 0.2rem 0 0;
+    font-family: var(--font-condensed);
+    font-weight: 400;
+    font-size: clamp(1.25rem, 2.35vw, 1.92rem);
+    letter-spacing: 0.06em;
+    color: var(--spruce-teal);
+    text-transform: uppercase;
+  }
+
+  .zones-list {
+    list-style: none;
+    margin: 0.28rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.12rem;
+  }
+
+  .zone-item {
+    font-family: var(--font-condensed);
+    font-weight: 400;
+    font-size: clamp(1.12rem, 2vw, 1.64rem);
+    line-height: 1.08;
+    letter-spacing: 0.06em;
+    color: var(--spruce-teal);
+    text-transform: uppercase;
+  }
+
+  .zone-item.zone-highlight {
+    margin-top: 0.15rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.08rem, 1.7vw, 1.42rem);
+    letter-spacing: 0.035em;
+    color: var(--burnt-orange);
+  }
+
+  /* ==========================================================================
+     SECCIÓN LINEUP (PATRÓN ZIGZAG IZQUIERDA / DERECHA FIEL AL FLYER)
+     ========================================================================== */
+  .lineup-section {
+    position: relative;
+    z-index: 10;
+    margin-top: clamp(-2.5rem, -3.5vw, -0.75rem);
+    padding-bottom: clamp(2.5rem, 5vw, 4.5rem);
+  }
+
+  .lineup-title {
+    margin: 0 0 clamp(0.9rem, 2vw, 1.5rem);
+    font-family: var(--font-condensed);
+    font-weight: 400;
+    font-size: clamp(1.4rem, 2.4vw, 1.95rem);
+    letter-spacing: 0.07em;
+    color: var(--spruce-teal);
+    text-transform: uppercase;
+  }
+
+  .lineup-zigzag {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(0.95rem, 1.6vw, 1.35rem);
+  }
+
+  .lineup-item {
+    display: flex;
+    width: 100%;
+  }
+
+  .lineup-item.is-left {
+    justify-content: flex-start;
+  }
+
+  .lineup-item.is-right {
+    justify-content: flex-end;
+  }
+
+  .artist-card {
+    display: inline-flex;
+    flex-direction: column;
+    max-width: 100%;
+  }
+
+  .lineup-item.is-left .artist-card {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .lineup-item.is-right .artist-card {
+    align-items: flex-end;
+    text-align: right;
+  }
+
+  .artist-origin {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: clamp(0.82rem, 1.35vw, 1.12rem);
+    letter-spacing: 0.06em;
+    color: var(--forest-dark);
+    line-height: 1.1;
+    margin-bottom: 0.12rem;
+  }
+
+  .artist-name {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--burnt-orange);
+    line-height: 0.9;
+    letter-spacing: 0.025em;
+    word-break: break-word;
+  }
+
+  /* Jerarquía visual fiel al póster con Built Titling */
+  .tier-headliner .artist-name {
+    font-size: clamp(2.7rem, 7.4vw, 5.75rem);
+    letter-spacing: 0.03em;
+  }
+
+  .tier-featured .artist-name {
+    font-size: clamp(2rem, 5vw, 3.9rem);
+    letter-spacing: 0.025em;
+  }
+
+  .tier-resident .artist-name {
+    font-size: clamp(1.85rem, 4.4vw, 3.4rem);
+    letter-spacing: 0.025em;
+  }
+
+  /* Línea fina horizontal naranja quemado característica del flyer bajo cada artista */
+  .artist-rule {
+    display: block;
+    width: calc(100% + clamp(0.75rem, 2.5vw, 2.25rem));
+    height: 1.5px;
+    background-color: var(--burnt-orange);
+    opacity: 0.85;
+    margin-top: 0.22rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .lineup-item.is-left .artist-rule {
+    margin-left: calc(-1 * clamp(0.5rem, 2vw, 1.75rem));
+  }
+
+  .lineup-item.is-right .artist-rule {
+    margin-right: calc(-1 * clamp(0.5rem, 2vw, 1.75rem));
+  }
+
+  .artist-tags {
+    margin: 0;
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-size: clamp(0.72rem, 1.08vw, 0.94rem);
+    letter-spacing: 0.05em;
+    color: var(--forest-dark);
+    line-height: 1.2;
+  }
+
+  .lineup-item.is-right .artist-tags {
+    justify-content: flex-end;
+  }
+
+  /* ==========================================================================
+     FOOTER: 3 COLUMNAS + LOGO LA PERLA + WHATSAPP LINKS
+     ========================================================================== */
+  .evento-footer {
+    position: relative;
+    z-index: 10;
+    padding-top: clamp(0.5rem, 1.5vw, 1.25rem);
+    padding-bottom: clamp(2rem, 4vw, 3.25rem);
+  }
+
+  .footer-columns {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: clamp(1.75rem, 4vw, 3.5rem);
+  }
+
+  /* Columna Izquierda: LUGAR */
+  .footer-venue {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    justify-self: start;
+  }
+
+  .venue-heading {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(2.45rem, 5vw, 3.9rem);
+    line-height: 0.92;
+    letter-spacing: 0.025em;
+    color: var(--burnt-orange);
+    text-transform: uppercase;
+  }
+
+  .venue-lines {
+    margin: 0.3rem 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.06rem;
+  }
+
+  .venue-line {
+    font-family: var(--font-condensed);
+    font-weight: 400;
+    font-size: clamp(1.2rem, 2.05vw, 1.65rem);
+    line-height: 1.08;
+    letter-spacing: 0.06em;
+    color: var(--spruce-teal);
+    text-transform: uppercase;
+  }
+
+  /* Columna Central: AMPLIFICA: La PERLA SOUNDSYSTEM */
+  .footer-amplifier {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    justify-self: center;
+  }
+
+  .amplifier-prefix {
+    margin: 0 0 0.2rem;
+    font-family: var(--font-condensed);
+    font-weight: 400;
+    font-size: clamp(1.45rem, 2.5vw, 2rem);
+    line-height: 1;
+    letter-spacing: 0.06em;
+    color: var(--spruce-teal);
+    text-transform: uppercase;
+  }
+
+  .amplifier-svg {
+    display: block;
+    width: clamp(175px, 19vw, 245px);
+    height: auto;
+    aspect-ratio: 1 / 0.65;
+    object-fit: cover;
+    object-position: 50% 48.5%;
+    opacity: 0.93;
+    user-select: none;
+  }
+
+  .la-perla-stamp {
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    color: #171f14;
+    padding: 0.15rem 0.6rem;
+  }
+
+  .stamp-rays-top {
+    display: flex;
+    gap: 0.85rem;
+    margin-bottom: -0.25rem;
+  }
+
+  .stamp-rays-top span {
+    display: block;
+    width: 2px;
+    height: 10px;
+    background-color: currentColor;
+    border-radius: 2px;
+  }
+
+  .stamp-rays-top span:nth-child(1) {
+    transform: rotate(-34deg) translateY(3px);
+  }
+  .stamp-rays-top span:nth-child(2) {
+    transform: rotate(-14deg);
+  }
+  .stamp-rays-top span:nth-child(3) {
+    transform: rotate(14deg);
+  }
+  .stamp-rays-top span:nth-child(4) {
+    transform: rotate(34deg) translateY(3px);
+  }
+
+  .stamp-la {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-style: italic;
+    font-weight: 700;
+    font-size: clamp(1.25rem, 2vw, 1.55rem);
+    line-height: 1;
+    transform: rotate(-6deg);
+  }
+
+  .stamp-perla-row {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: -0.05rem;
+  }
+
+  .stamp-perla {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(2.05rem, 3.6vw, 2.8rem);
+    line-height: 0.92;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .side-rays {
+    display: flex;
+    flex-direction: column;
+    gap: 0.38rem;
+  }
+
+  .side-rays i {
+    display: block;
+    width: 14px;
+    height: 2px;
+    background-color: currentColor;
+    border-radius: 2px;
+  }
+
+  .side-rays-left i:first-child {
+    transform: rotate(16deg);
+  }
+  .side-rays-left i:last-child {
+    transform: rotate(-14deg);
+  }
+  .side-rays-right i:first-child {
+    transform: rotate(-16deg);
+  }
+  .side-rays-right i:last-child {
+    transform: rotate(14deg);
+  }
+
+  .stamp-sub {
+    margin-top: 0.12rem;
+    font-family: var(--font-condensed);
+    font-weight: 400;
+    font-size: clamp(1.05rem, 1.65vw, 1.35rem);
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+  }
+
+  /* Columna Derecha: Boletería */
+  .footer-tickets {
+    justify-self: end;
+  }
+
+  .tickets-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .ticket-item {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .ticket-main {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.42rem;
+  }
+
+  .ticket-label {
+    font-family: var(--font-condensed);
+    font-weight: 400;
+    font-size: clamp(1.22rem, 2vw, 1.6rem);
+    letter-spacing: 0.05em;
+    color: var(--spruce-teal);
+    text-transform: uppercase;
+  }
+
+  .ticket-price {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: clamp(1.08rem, 1.8vw, 1.42rem);
+    letter-spacing: 0.04em;
+    color: #192316;
+  }
+
+  .ticket-note {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: clamp(0.76rem, 1.05vw, 0.9rem);
+    color: var(--forest-dark);
+    padding-left: 0.35rem;
+    margin-top: 0.04rem;
+  }
+
+  /* Pie final: INFO + WhatsApp */
+  .footer-info-bar {
+    margin-top: clamp(2rem, 3.8vw, 3rem);
+    padding-top: 0.9rem;
+    border-top: 1px solid rgba(40, 60, 36, 0.14);
+    text-align: center;
+  }
+
+  .info-contacts {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: clamp(0.84rem, 1.2vw, 1.02rem);
+    letter-spacing: 0.08em;
+    color: var(--forest-dark);
+  }
+
+  .info-label {
+    margin-right: 0.35rem;
+  }
+
+  .info-wa-link {
+    color: var(--forest-dark);
+    text-decoration: none;
+    border-bottom: 1.5px solid rgba(214, 122, 42, 0.55);
+    padding-bottom: 1px;
+    transition:
+      color 0.2s ease,
+      border-color 0.2s ease,
+      background-color 0.2s ease;
+  }
+
+  .info-wa-link:hover,
+  .info-wa-link:focus-visible {
+    color: var(--burnt-orange);
+    border-bottom-color: var(--burnt-orange);
+    background-color: rgba(214, 122, 42, 0.08);
+    outline: none;
+  }
+
+  /* ==========================================================================
+     ANIMACIONES (SUB-BASS IDLE, VAPOR CSS, NIEBLA DE VALLE, AGUA, SCROLL REVEAL)
+     ========================================================================== */
+  @keyframes subBassThump {
+    0%,
+    100% {
+      transform: scale3d(1, 1, 1);
+    }
+    14% {
+      transform: scale3d(1.032, 1.032, 1);
+    }
+    28% {
+      transform: scale3d(0.996, 0.996, 1);
+    }
+    42% {
+      transform: scale3d(1.022, 1.022, 1);
+    }
+    62% {
+      transform: scale3d(1, 1, 1);
+    }
+  }
+
+  @keyframes vaporRiseLeft {
+    0% {
+      opacity: 0;
+      transform: translate3d(0, 14px, 0) scale(0.72);
+    }
+    25% {
+      opacity: 0.68;
+    }
+    75% {
+      opacity: 0.32;
+    }
+    100% {
+      opacity: 0;
+      transform: translate3d(-18px, -46px, 0) scale(1.38);
+    }
+  }
+
+  @keyframes vaporRiseRight {
+    0% {
+      opacity: 0;
+      transform: translate3d(0, 16px, 0) scale(0.76);
+    }
+    28% {
+      opacity: 0.62;
+    }
+    78% {
+      opacity: 0.28;
+    }
+    100% {
+      opacity: 0;
+      transform: translate3d(20px, -52px, 0) scale(1.42);
+    }
+  }
+
+  @keyframes vaporRiseCenter {
+    0% {
+      opacity: 0;
+      transform: translate3d(0, 10px, 0) scale(0.68);
+    }
+    30% {
+      opacity: 0.58;
+    }
+    100% {
+      opacity: 0;
+      transform: translate3d(3px, -56px, 0) scale(1.48);
+    }
+  }
+
+  @keyframes vaporAura {
+    0% {
+      opacity: 0.28;
+      transform: translate3d(-4px, 2px, 0) scale(0.95);
+    }
+    100% {
+      opacity: 0.54;
+      transform: translate3d(4px, -10px, 0) scale(1.12);
+    }
+  }
+
+  @keyframes valleyFogDriftEast {
+    0% {
+      opacity: 0.68;
+      transform: translate3d(-4.5%, 3px, 0) scaleX(1);
+    }
+    100% {
+      opacity: 0.95;
+      transform: translate3d(4.5%, -5px, 0) scaleX(1.04);
+    }
+  }
+
+  @keyframes valleyFogDriftWest {
+    0% {
+      opacity: 0.62;
+      transform: translate3d(5%, -3px, 0) scaleX(1.03);
+    }
+    100% {
+      opacity: 0.9;
+      transform: translate3d(-5%, 5px, 0) scaleX(0.98);
+    }
+  }
+
+  @keyframes waterBreath {
+    0% {
+      opacity: 0.55;
+      transform: translate3d(0, -2px, 0) scale(0.98);
+    }
+    100% {
+      opacity: 0.92;
+      transform: translate3d(0, 4px, 0) scale(1.03);
+    }
+  }
+
+  /* Entrada ligera en scroll */
+  [data-reveal] {
+    opacity: 0;
+    transition:
+      opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: calc(var(--stagger-idx, 0) * 55ms);
+  }
+
+  [data-reveal='left'] {
+    transform: translate3d(-22px, 14px, 0);
+  }
+
+  [data-reveal='right'] {
+    transform: translate3d(22px, 14px, 0);
+  }
+
+  [data-reveal='up'] {
+    transform: translate3d(0, 18px, 0);
+  }
+
+  [data-reveal].is-visible {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+
+  /* ==========================================================================
+     RESPONSIVE: TABLET & MÓVIL (CERO DESBORDES, CERO TEXTOS TAPADOS)
+     ========================================================================== */
+  @media (max-width: 899px) {
+    .footer-columns {
+      grid-template-columns: 1fr;
+      justify-items: center;
+      text-align: center;
+      gap: 2.2rem;
+    }
+
+    .footer-venue,
+    .footer-amplifier,
+    .footer-tickets {
+      justify-self: center;
+    }
+
+    .ticket-item {
+      align-items: center;
+    }
+
+    .ticket-main {
+      justify-content: center;
+    }
+
+    .ticket-note {
+      padding-left: 0;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .scenic-stage {
+      --M: max(100vw, 760px);
+      --tower-w: clamp(98px, 27vw, 136px);
+      --jaguar-w: clamp(138px, 39vw, 195px);
+      --jaguar-top: calc(var(--river-top) + var(--river-h) * 0.49);
+    }
+
+    .mid-flanks-desktop {
+      display: none;
+    }
+
+    .mid-flanks-mobile {
+      position: relative;
+      z-index: 9;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: start;
+      gap: 1rem 0.75rem;
+      margin-top: -1.65rem;
+      padding-bottom: 1.5rem;
+    }
+
+    .mid-flanks-mobile .flank-left,
+    .mid-flanks-mobile .flank-right {
+      justify-self: center;
+      padding-inline: 0;
+    }
+
+    .lineup-section {
+      margin-top: 0.25rem;
+    }
+
+    .hero-copy-layer {
+      top: calc(var(--mtn-top) + var(--mtn-h) * 0.34);
+    }
+
+    .hero-side {
+      max-width: 34%;
+    }
+
+    .hero-light {
+      font-size: clamp(1.32rem, 6.2vw, 1.95rem);
+    }
+
+    .hero-orange {
+      font-size: clamp(1.25rem, 5.8vw, 1.82rem);
+    }
+
+    .hero-day-num {
+      font-size: clamp(1.22rem, 5.4vw, 1.75rem);
+    }
+
+    .session-title {
+      font-size: clamp(1.42rem, 6.2vw, 1.95rem);
+    }
+
+    .session-hours {
+      font-size: clamp(0.95rem, 4vw, 1.2rem);
+    }
+  }
+
+  @media (max-width: 400px) {
+    .mid-flanks-mobile {
+      grid-template-columns: 1fr;
+      gap: 1.35rem;
+      margin-top: -0.75rem;
+    }
+
+    .central-container {
+      padding-inline: 0.85rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tower-svg-speakers,
+    .smoke-plume,
+    .valley-fog,
+    .river-shimmer {
+      animation: none !important;
+    }
+
+    .plume-4 {
+      opacity: 0.35;
+    }
+
+    .valley-fog-deep {
+      opacity: 0.65;
+    }
+
+    .valley-fog-surface {
+      opacity: 0.55;
+    }
+
+    [data-reveal] {
+      opacity: 1 !important;
+      transform: none !important;
+      transition: none !important;
+    }
+  }
+</style>
+</file>
+
+<file path="src/data/eventos/cumbre-retumbe-vol4.ts">
+export interface LineupArtist {
+  id: string;
+  side: 'left' | 'right';
+  origin: string;
+  name: string;
+  tags: string[];
+  tier?: 'headliner' | 'featured' | 'resident';
+}
+
+export interface TicketStage {
+  label: string;
+  price: string;
+  note?: string;
+}
+
+export interface WhatsAppContact {
+  display: string;
+  url: string;
+}
+
+export interface BrandPlaceholder {
+  prefix?: string;
+  brandMain: string;
+  brandAccent?: string;
+  brandSub?: string;
+  suffix?: string;
+  /** Ruta opcional para cuando llegue el SVG definitivo en v1.1 / v2 */
+  svgAsset?: string;
+}
+
+export interface EventoSoundSystemData {
+  slug: string;
+  edition: string;
+  seo: {
+    title: string;
+    description: string;
+    ogImage: string;
+  };
+  theme: {
+    paperBg: string;
+    burntOrange: string;
+    forestDark: string;
+    riverGreen: string;
+    spruceTeal: string;
+    creamLight: string;
+  };
+  assets: {
+    mountains: string;
+    soundSystemTower: string;
+    soundSystemSpeakers: string;
+    riverWater: string;
+    riverMask: string;
+    riverMaskOriginal: string;
+    jaguar: string;
+    titleGraphic: string;
+  };
+  headerPresenter: BrandPlaceholder;
+  title: {
+    fullText: string;
+    orbLabel: string;
+  };
+  heroInfo: {
+    location: {
+      city: string;
+      department: string;
+    };
+    date: {
+      dayName: string;
+      dayNumber: string;
+      month: string;
+    };
+    session: {
+      title: string;
+      schedule: string;
+    };
+  };
+  experience: {
+    visuals: {
+      heading: string;
+      artist: string;
+    };
+    zones: {
+      heading: string;
+      items: Array<{
+        label: string;
+        highlight?: boolean;
+      }>;
+    };
+  };
+  lineup: {
+    heading: string;
+    artists: LineupArtist[];
+  };
+  footer: {
+    venue: {
+      heading: string;
+      lines: string[];
+    };
+    amplifier: BrandPlaceholder;
+    tickets: TicketStage[];
+    infoLabel: string;
+    contacts: WhatsAppContact[];
+  };
+}
+
+export const cumbreRetumbeVol4: EventoSoundSystemData = {
+  slug: 'cumbre-retumbe-vol-4',
+  edition: 'VOL. 4',
+  seo: {
+    title: 'Cumbre Retumbe Vol. 4 — La Perla Soundsystem | Duitama, Boyacá',
+    description:
+      'Altibajo presenta Cumbre Retumbe Vol. 4. Bass Session de 8PM a 4AM en Sede Campestre Coomdexgan, Duitama, Boyacá. Amplifica: La Perla Soundsystem.',
+    ogImage: '/assets/cumbre-vol4/titulo-cumbre-retumbe.webp',
+  },
+  theme: {
+    paperBg: '#e2dfcc',
+    burntOrange: '#d67a2a',
+    forestDark: '#283c24',
+    riverGreen: '#8fc7b0',
+    spruceTeal: '#3b665d',
+    creamLight: '#e6ead6',
+  },
+  assets: {
+    mountains: '/assets/cumbre-vol4/montanas.webp',
+    soundSystemTower: '/assets/cumbre-vol4/SoundSystem.svg',
+    soundSystemSpeakers: '/assets/cumbre-vol4/SoundSystem-Bocinas.svg',
+    riverWater: '/assets/cumbre-vol4/rio-agua.webp',
+    riverMask: '/assets/cumbre-vol4/rio-mascara-clean.webp',
+    riverMaskOriginal: '/assets/cumbre-vol4/rio-mascara.webp',
+    jaguar: '/assets/cumbre-vol4/jaguar.webp',
+    titleGraphic: '/assets/cumbre-vol4/titulo-cumbre-retumbe.webp',
+  },
+  headerPresenter: {
+    brandMain: 'ALTIBAJO',
+    suffix: 'PRESENTA:',
+    svgAsset: '/assets/cumbre-vol4/logo-altibajo.png',
+  },
+  title: {
+    fullText: 'CUMBRE RETUMBE',
+    orbLabel: 'VOL. 4',
+  },
+  heroInfo: {
+    location: {
+      city: 'DUITAMA',
+      department: 'BOYACÁ',
+    },
+    date: {
+      dayName: 'SÁBADO',
+      dayNumber: '16',
+      month: 'ENERO',
+    },
+    session: {
+      title: 'BASS SESSION',
+      schedule: '8PM - 4AM',
+    },
+  },
+  experience: {
+    visuals: {
+      heading: 'VISUALES',
+      artist: 'VJ MARGFOY',
+    },
+    zones: {
+      heading: 'ZONAS DE:',
+      items: [
+        { label: 'COMIDAS' },
+        { label: 'BEBIDAS' },
+        { label: 'EMPRENDIMIENTOS' },
+        { label: '420 FRIENDLY', highlight: true },
+      ],
+    },
+  },
+  lineup: {
+    heading: 'LINEUP:',
+    artists: [
+      {
+        id: 'richie-bones',
+        side: 'left',
+        origin: '[BOGOTÁ]',
+        name: 'RICHIE BONES',
+        tags: ['[EL GRAN LATIDO SOUNDSYSTEM]'],
+        tier: 'headliner',
+      },
+      {
+        id: 'bassassin',
+        side: 'right',
+        origin: '[BOGOTÁ]',
+        name: 'BASSASSIN',
+        tags: ['[INBASSION]', '[DNB]'],
+        tier: 'headliner',
+      },
+      {
+        id: 'lalibela-sounds',
+        side: 'left',
+        origin: '[DUITAMA]',
+        name: 'LALIBELA SOUNDS',
+        tags: ['[ROOTS - DUB - STEPPAS]'],
+        tier: 'featured',
+      },
+      {
+        id: 'bienestar-selectress',
+        side: 'right',
+        origin: '[PAIPA]',
+        name: 'BIENESTAR SELECTRESS',
+        tags: ['[DUB STEPPAS CUMBIA]'],
+        tier: 'featured',
+      },
+      {
+        id: 'error-loop',
+        side: 'left',
+        origin: '[DUITAMA]',
+        name: 'ERROR LOOP',
+        tags: ['[DNB]'],
+        tier: 'resident',
+      },
+      {
+        id: 'kacike',
+        side: 'right',
+        origin: '[DUITAMA]',
+        name: 'KACIKE',
+        tags: ['[DNB]'],
+        tier: 'resident',
+      },
+    ],
+  },
+  footer: {
+    venue: {
+      heading: 'LUGAR',
+      lines: ['SEDE CAMPESTRE', 'COOMDEXGAN'],
+    },
+    amplifier: {
+      prefix: 'AMPLIFICA:',
+      brandAccent: 'La',
+      brandMain: 'PERLA',
+      brandSub: 'SOUNDSYSTEM',
+      svgAsset: '/assets/cumbre-vol4/logo-la-perla.PNG',
+    },
+    tickets: [
+      {
+        label: 'PREVENTA:',
+        price: '15K',
+        note: '(30 boletas)',
+      },
+      {
+        label: 'SEGUNDA ETAPA:',
+        price: '25K',
+        note: '(hasta el 15 de enero)',
+      },
+      {
+        label: 'TAQUILLA:',
+        price: '35K',
+      },
+    ],
+    infoLabel: 'INFO.',
+    contacts: [
+      {
+        display: '310 304 7953',
+        url: 'https://wa.me/573103047953',
+      },
+      {
+        display: '314 369 8040',
+        url: 'https://wa.me/573143698040',
+      },
+    ],
+  },
+};
+</file>
+
+<file path="src/pages/index.astro">
+---
+import CumbreVol4 from '../components/eventos/CumbreVol4.astro';
+import { cumbreRetumbeVol4 } from '../data/eventos/cumbre-retumbe-vol4';
+
+const { seo, theme, assets } = cumbreRetumbeVol4;
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="theme-color" content={theme.paperBg} />
+
+    <title>{seo.title}</title>
+    <meta name="description" content={seo.description} />
+
+    <!-- Open Graph / Social -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_CO" />
+    <meta property="og:title" content={seo.title} />
+    <meta property="og:description" content={seo.description} />
+    <meta property="og:image" content={seo.ogImage} />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+
+    <!-- Preload de fuentes reales (.otf) y assets principales del Hero -->
+    <link
+      rel="preload"
+      as="font"
+      type="font/otf"
+      href="/fonts/built%20titling%20bd.otf"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/otf"
+      href="/fonts/kenyan%20coffee%20rg.otf"
+      crossorigin
+    />
+    <link rel="preload" as="image" href={assets.titleGraphic} type="image/webp" />
+    <link rel="preload" as="image" href={assets.mountains} type="image/webp" />
+
+    <!-- Google Fonts: únicamente IBM Plex Mono para corchetes, precios e INFO -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <CumbreVol4 evento={cumbreRetumbeVol4} />
+  </body>
+</html>
+
+<style is:global>
+  @font-face {
+    font-family: 'Built Titling';
+    src: url('/fonts/built%20titling%20bd.otf') format('opentype');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: 'Kenyan Coffee';
+    src: url('/fonts/kenyan%20coffee%20rg.otf') format('opentype');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    overflow-x: hidden;
+    background-color: #e2dfcc;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  img,
+  svg {
+    max-width: 100%;
+  }
+</style>
+</file>
+
+<file path="AGENTS.md">
+## Development
+
+When starting the dev server, use background mode:
+
+```
+astro dev --background
+```
+
+Manage the background server with `astro dev stop`, `astro dev status`, and `astro dev logs`.
+
+## Documentation
+
+Full documentation: https://docs.astro.build
+
+Consult these guides before working on related tasks:
+
+- [Adding pages, dynamic routes, or middleware](https://docs.astro.build/en/guides/routing/)
+- [Working with Astro components](https://docs.astro.build/en/basics/astro-components/)
+- [Using React, Vue, Svelte, or other framework components](https://docs.astro.build/en/guides/framework-components/)
+- [Adding or managing content](https://docs.astro.build/en/guides/content-collections/)
+- [Adding styles or using Tailwind](https://docs.astro.build/en/guides/styling/)
+- [Supporting multiple languages](https://docs.astro.build/en/guides/internationalization/)
+</file>
+
+<file path="astro.config.mjs">
+// @ts-check
+import { defineConfig } from 'astro/config';
+
+// https://astro.build/config
+export default defineConfig({});
+</file>
+
+<file path="package.json">
+{
+  "name": "laperlasoundsystem",
+  "type": "module",
+  "version": "0.0.1",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "astro": "^7.5.2"
+  }
+}
+</file>
+
+<file path="README.md">
+# Astro Starter Kit: Minimal
+
+```sh
+npm create astro@latest -- --template minimal
+```
+
+> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+
+## 🚀 Project Structure
+
+Inside of your Astro project, you'll see the following folders and files:
+
+```text
+/
+├── public/
+├── src/
+│   └── pages/
+│       └── index.astro
+└── package.json
+```
+
+Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+
+There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+
+Any static assets, like images, can be placed in the `public/` directory.
+
+## 🧞 Commands
+
+All commands are run from the root of the project, from a terminal:
+
+| Command                   | Action                                           |
+| :------------------------ | :----------------------------------------------- |
+| `npm install`             | Installs dependencies                            |
+| `npm run dev`             | Starts local dev server at `localhost:4321`      |
+| `npm run build`           | Build your production site to `./dist/`          |
+| `npm run preview`         | Preview your build locally, before deploying     |
+| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
+| `npm run astro -- --help` | Get help using the Astro CLI                     |
+
+## 👀 Want to learn more?
+
+Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+</file>
+
+<file path="tsconfig.json">
+{
+  "extends": "astro/tsconfigs/strict",
+  "include": [".astro/types.d.ts", "**/*"],
+  "exclude": ["dist"]
+}
+</file>
+
+<file path=".gitignore">
+# build output
+dist/
+# generated types
+.astro/
+
+# dependencies
+node_modules/
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+
+# environment variables
+.env
+.env.production
+
+# macOS-specific files
+.DS_Store
+
+# jetbrains setting folder
+.idea/
+</file>
+
+</files>
