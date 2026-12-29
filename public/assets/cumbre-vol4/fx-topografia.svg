@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 640 640">
+  <!-- Curvas de nivel orgánicas (concepto "cumbre"): elipses concéntricas deformadas con feDisplacementMap -->
+  <defs>
+    <filter id="topo" x="-15%" y="-15%" width="130%" height="130%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.0055" numOctaves="2" seed="12" result="warp" />
+      <feDisplacementMap in="SourceGraphic" in2="warp" scale="95" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+  </defs>
+  <g filter="url(#topo)" fill="none" stroke="#283c24" stroke-width="1.5">
+    <ellipse cx="320" cy="330" rx="16" ry="11" />
+    <ellipse cx="318" cy="328" rx="38" ry="27" />
+    <ellipse cx="316" cy="326" rx="62" ry="45" />
+    <ellipse cx="314" cy="324" rx="88" ry="64" />
+    <ellipse cx="312" cy="322" rx="114" ry="84" />
+    <ellipse cx="312" cy="320" rx="140" ry="104" />
+    <ellipse cx="314" cy="318" rx="166" ry="124" />
+    <ellipse cx="316" cy="318" rx="192" ry="145" />
+    <ellipse cx="318" cy="320" rx="218" ry="166" />
+    <ellipse cx="320" cy="322" rx="244" ry="188" />
+    <ellipse cx="320" cy="324" rx="268" ry="210" />
+  </g>
+</svg>

@@ -19,6 +19,9 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
     --spruce-teal: ${evento.theme.spruceTeal};
     --cream-light: ${evento.theme.creamLight};
     --river-mask-image: ${maskCssUrl};
+    --fx-paper: url(${evento.assets.fxPaper});
+    --fx-rain: url(${evento.assets.fxRain});
+    --fx-topo: url(${evento.assets.fxTopo});
   `}
 >
   <!-- Textura fija de grano de papel en SVG (feTurbulence) -->
@@ -43,7 +46,10 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
   <!-- Viñeta sutil de cartel serigrafiado sobre papel crema -->
   <div class="paper-vignette" aria-hidden="true"></div>
 
-  <!-- Encabezado: ALTIBAJO PRESENTA: -->
+  <!-- Textura de papel (manchas, fibras y motas) que se desplaza con la página sobre el fondo beige -->
+  <div class="paper-texture" aria-hidden="true"></div>
+
+  <!-- Encabezado: ALTIBAJO PRESENTA: (flota sobre el cielo, sin cortar las montañas) -->
   <header class="top-presenter" data-parallax="-0.025">
     <div class="central-container presenter-inner">
       <p class="presenter-lockup" aria-label="Altibajo presenta:">
@@ -109,11 +115,16 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
         <!-- Capa 1: Cielo / neblina verde oscura 100vw detrás de las montañas -->
         <div class="sky-backdrop" data-parallax="0.26" aria-hidden="true">
           <div class="sky-mist-glow"></div>
+          <!-- Relámpago lejano detrás de las montañas (el "retumbe" del cielo) -->
+          <div class="sky-lightning"></div>
         </div>
 
         <!-- Capa 2: Río verde agua recortado con máscara orgánica en S (rio-mascara-clean.webp) -->
         <div class="river-anchor" aria-hidden="true">
           <div class="river-parallax" data-parallax="0.025">
+            <!-- Rellenos suaves en las orillas laterales para cerrar los huecos entre río y montaña -->
+            <span class="river-edge-fill river-edge-left"></span>
+            <span class="river-edge-fill river-edge-right"></span>
             <div class="river-masked">
               <img
                 src={evento.assets.riverWater}
@@ -123,6 +134,18 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
                 height="3958"
               />
               <div class="river-shimmer"></div>
+              <!-- Gotas de lluvia cayendo sobre el río (recortadas por la máscara del río) -->
+              <div class="rain-ripples">
+                <span style="--rx: 22%; --ry: 34%; --rd: 0s;"></span>
+                <span style="--rx: 71%; --ry: 31%; --rd: 0.9s;"></span>
+                <span style="--rx: 38%; --ry: 46%; --rd: 1.7s;"></span>
+                <span style="--rx: 63%; --ry: 52%; --rd: 0.4s;"></span>
+                <span style="--rx: 28%; --ry: 61%; --rd: 2.3s;"></span>
+                <span style="--rx: 57%; --ry: 68%; --rd: 1.2s;"></span>
+                <span style="--rx: 46%; --ry: 79%; --rd: 2.8s;"></span>
+                <span style="--rx: 80%; --ry: 42%; --rd: 3.3s;"></span>
+                <span style="--rx: 14%; --ry: 44%; --rd: 1.5s;"></span>
+              </div>
             </div>
           </div>
         </div>
@@ -144,6 +167,9 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
         <!-- Capa 3.5: Primera capa horizontal de neblina húmeda cruzando la base de las montañas -->
         <div class="valley-fog valley-fog-deep" aria-hidden="true"></div>
 
+        <!-- Lluvia lejana (detrás de la torre) -->
+        <div class="rain-layer rain-far" aria-hidden="true"><span class="rain-sheet"></span></div>
+
         <!-- Capa 4: Bloque unificado (Humo + Torre SoundSystem + Bocinas + BASS SESSION / 8PM - 4AM) -->
         <div class="tower-anchor">
           <div class="tower-parallax" data-parallax="0.07">
@@ -153,6 +179,12 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
               <span class="smoke-plume plume-2"></span>
               <span class="smoke-plume plume-3"></span>
               <span class="smoke-plume plume-4"></span>
+            </div>
+
+            <!-- Ondas del sub-bass sobre el agua, sincronizadas con el pulso de las bocinas -->
+            <div class="bass-ripples" aria-hidden="true">
+              <span></span>
+              <span></span>
             </div>
 
             <div class="tower-crop" role="img" aria-label="Torre de madera La Perla Soundsystem">
@@ -173,6 +205,13 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
             </div>
             <div class="tower-water-reflection" aria-hidden="true"></div>
 
+            <!-- Niebla baja delante de los bajos (por encima de la torre, por debajo de BASS SESSION) -->
+            <div class="tower-front-mist" aria-hidden="true">
+              <span class="mist-wisp wisp-1"></span>
+              <span class="mist-wisp wisp-2"></span>
+              <span class="mist-wisp wisp-3"></span>
+            </div>
+
             <!-- Vinculado a la base de la torre: se posiciona y hace parallax como una sola unidad -->
             <div class="session-anchor">
               <p class="hero-session">
@@ -185,6 +224,9 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
 
         <!-- Capa 4.5: Segunda capa horizontal de bruma sobre la parte alta del río y faldas -->
         <div class="valley-fog valley-fog-surface" aria-hidden="true"></div>
+
+        <!-- Lluvia cercana (delante de la torre, por detrás del título y los textos) -->
+        <div class="rain-layer rain-near" aria-hidden="true"><span class="rain-sheet"></span></div>
 
         <!-- Capa 5: Título CUMBRE / RETUMBE + Orbe brillante VOL. 4 en HTML/CSS -->
         <div class="title-anchor">
@@ -532,7 +574,7 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
     pointer-events: none;
     z-index: 60;
     mix-blend-mode: multiply;
-    opacity: 0.48;
+    opacity: 0.55;
   }
 
   .paper-vignette {
@@ -541,6 +583,36 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
     pointer-events: none;
     z-index: 59;
     box-shadow: inset 0 0 95px rgba(74, 68, 46, 0.14);
+  }
+
+  /* Textura de papel crema (fx-papel.svg) + curvas de nivel sutiles (fx-topografia.svg) en las zonas beige */
+  .paper-texture {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image:
+      radial-gradient(ellipse 120% 70% at 50% 120%, rgba(120, 104, 62, 0.12) 0%, transparent 60%),
+      var(--fx-paper);
+    background-size:
+      100% 100%,
+      512px 512px;
+    background-repeat: no-repeat, repeat;
+    opacity: 0.85;
+  }
+
+  .paper-texture::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: var(--fx-topo);
+    background-size: 620px 620px;
+    background-position: 18% 42%;
+    background-repeat: repeat;
+    opacity: 0.085;
+    mix-blend-mode: multiply;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, transparent 26%, #000 42%, #000 94%, transparent 100%);
+    mask-image: linear-gradient(180deg, transparent 0%, transparent 26%, #000 42%, #000 94%, transparent 100%);
   }
 
   .central-container {
@@ -565,11 +637,19 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
   /* ==========================================================================
      ENCABEZADO: ALTIBAJO PRESENTA:
      ========================================================================== */
+  /*
+   * El encabezado flota en posición absoluta sobre el cielo oscuro: así el escenario
+   * (cielo + montañas) arranca en el borde superior de la pantalla y nunca se ve cortado.
+   */
   .top-presenter {
-    position: relative;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
     z-index: 12;
     padding-top: clamp(0.85rem, 2vw, 1.5rem);
     padding-bottom: clamp(0.35rem, 0.8vw, 0.6rem);
+    pointer-events: none;
     will-change: transform;
   }
 
@@ -584,15 +664,19 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
     display: inline-flex;
     align-items: flex-end;
     gap: clamp(0.45rem, 0.9vw, 0.7rem);
-    color: var(--forest-dark);
+    color: var(--cream-light);
+    pointer-events: auto;
   }
 
+  /* Logo negro convertido a crema cálido para leerse sobre el cielo verde oscuro */
   .presenter-svg {
     display: block;
     height: clamp(24px, 3vw, 38px);
     width: auto;
     object-fit: contain;
-    opacity: 0.9;
+    opacity: 0.94;
+    filter: brightness(0) invert(1) sepia(0.22) saturate(1.3)
+      drop-shadow(0 2px 6px rgba(6, 14, 7, 0.6));
     user-select: none;
   }
 
@@ -611,7 +695,7 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
   }
 
   .presenter-cone-icon {
-    color: var(--forest-dark);
+    color: currentColor;
     transform: translateY(-1px);
   }
 
@@ -622,7 +706,8 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
     line-height: 1;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--forest-dark);
+    color: var(--cream-light);
+    text-shadow: 0 2px 8px rgba(6, 14, 7, 0.65);
     padding-bottom: 0.14em;
   }
 
@@ -632,7 +717,14 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
   .scenic-stage {
     --M: max(100vw, min(208vw, 1180px));
     --mtn-h: calc(var(--M) * 0.42867);
-    --mtn-top: clamp(0rem, 0.8vw, 0.75rem);
+    /*
+     * Las montañas arrancan pegadas al borde superior en desktop/ultrawide (0px) para que su
+     * recorte superior quede fuera de pantalla. En móvil/tablet (donde solo se ve el centro
+     * de la imagen y no hay recorte visible) se deja un respiro fluido de hasta 1.6rem.
+     */
+    --mtn-top: clamp(0px, calc((1100px - 100vw) * 0.08), 1.6rem);
+    /* Espacio reservado para ALTIBAJO PRESENTA: que ahora flota sobre el cielo */
+    --header-clear: clamp(3.1rem, 5.4vw, 4.75rem);
 
     --river-w: calc(var(--M) * 0.672);
     --river-h: calc(var(--river-w) * 1.0895);
@@ -653,7 +745,10 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
     --title-w: min(calc(var(--M) * 0.485), calc(100vw - 1.4rem), 860px);
     --title-h: calc(var(--title-w) * 0.14978);
     /* Posición fija del título (anclada a --tower-base-top, independiente de --tower-y-offset) */
-    --title-top: max(0.15rem, calc(var(--tower-base-top) - var(--title-h) * 0.85));
+    --title-top: max(
+      var(--header-clear),
+      calc(var(--tower-base-top) - var(--title-h) * 0.85)
+    );
 
     --jaguar-w: min(calc(var(--M) * 0.184), 350px);
     --jaguar-h: calc(var(--jaguar-w) * 1.1885);
@@ -683,6 +778,12 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
     will-change: transform;
     background:
       radial-gradient(
+        ellipse 30% 26% at 50% 12%,
+        rgba(196, 232, 210, 0.2) 0%,
+        rgba(143, 199, 176, 0.07) 48%,
+        transparent 78%
+      ),
+      radial-gradient(
         ellipse 58% 64% at 50% 72%,
         rgba(143, 199, 176, 0.8) 0%,
         rgba(76, 118, 92, 0.62) 44%,
@@ -690,9 +791,9 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
       ),
       linear-gradient(
         180deg,
-        rgba(226, 223, 204, 0) 0%,
-        rgba(46, 70, 46, 0.45) 11%,
-        #263b25 26%,
+        #121f12 0%,
+        #182a18 14%,
+        #213520 32%,
         #1b2d1c 56%,
         #4c7559 80%,
         rgba(143, 199, 176, 0) 100%
@@ -705,6 +806,27 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
     background:
       radial-gradient(ellipse 40% 45% at 22% 45%, rgba(28, 46, 27, 0.5), transparent 75%),
       radial-gradient(ellipse 40% 45% at 78% 45%, rgba(28, 46, 27, 0.5), transparent 75%);
+  }
+
+  /* Relámpago lejano: destellos breves cada ~13s que retroiluminan las montañas */
+  .sky-lightning {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(
+        ellipse 42% 48% at 63% 24%,
+        rgba(232, 248, 238, 0.6) 0%,
+        rgba(160, 214, 190, 0.2) 46%,
+        transparent 76%
+      ),
+      radial-gradient(
+        ellipse 30% 34% at 30% 30%,
+        rgba(220, 242, 230, 0.32) 0%,
+        transparent 70%
+      );
+    opacity: 0;
+    mix-blend-mode: screen;
+    animation: skyFlash 13s linear 4s infinite;
   }
 
   /* 2. Río con máscara orgánica en S */
@@ -720,9 +842,60 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
   }
 
   .river-parallax {
+    position: relative;
     width: 100%;
     height: 100%;
     will-change: transform;
+  }
+
+  /* Parches suaves que cierran las rendijas crema entre el borde lateral del río y la orilla */
+  .river-edge-fill {
+    position: absolute;
+    border-radius: 45%;
+    background: #557f62;
+    filter: blur(3px);
+  }
+
+  .river-edge-left {
+    left: -1%;
+    top: 37.5%;
+    width: 4.5%;
+    height: 9.5%;
+  }
+
+  .river-edge-right {
+    right: -1%;
+    top: 35.5%;
+    width: 4%;
+    height: 7.5%;
+  }
+
+  /* Gotas de lluvia golpeando el agua: anillos elípticos que se abren y desvanecen */
+  .rain-ripples {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .rain-ripples span {
+    position: absolute;
+    left: var(--rx);
+    top: var(--ry);
+    width: 3.4%;
+    aspect-ratio: 3 / 1;
+    border-radius: 50%;
+    border: 1.5px solid rgba(232, 248, 238, 0.6);
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.2);
+    animation: rainRipple 3.6s cubic-bezier(0.2, 0.7, 0.3, 1) var(--rd) infinite;
+  }
+
+  .rain-ripples span::after {
+    content: '';
+    position: absolute;
+    inset: 22%;
+    border-radius: 50%;
+    border: 1px solid rgba(232, 248, 238, 0.45);
   }
 
   .river-masked {
@@ -781,10 +954,8 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
     width: 100%;
     height: 100%;
     object-fit: fill;
-    transform: scale(1.055);
+    transform: scale(1.06);
     transform-origin: 50% 62%;
-    -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.72) 2.5%, #000 5.5%, #000 100%);
-    mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.72) 2.5%, #000 5.5%, #000 100%);
   }
 
   /* 3.5 & 4.5. Capas horizontales de neblina de montaña y bruma húmeda de río */
@@ -843,6 +1014,62 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
       );
     filter: blur(26px);
     animation: valleyFogDriftWest 22s ease-in-out infinite alternate;
+  }
+
+  /* Capas de lluvia sutil (fx-lluvia.svg) desvanecidas hacia abajo sobre el papel crema */
+  .rain-layer {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: calc(var(--mtn-top) + var(--mtn-h) * 1.12);
+    overflow: hidden;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(
+      180deg,
+      rgba(0, 0, 0, 0.35) 0%,
+      #000 22%,
+      rgba(0, 0, 0, 0.65) 72%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      180deg,
+      rgba(0, 0, 0, 0.35) 0%,
+      #000 22%,
+      rgba(0, 0, 0, 0.65) 72%,
+      transparent 100%
+    );
+  }
+
+  .rain-far {
+    z-index: 4;
+    opacity: 0.24;
+  }
+
+  .rain-near {
+    z-index: 7;
+    opacity: 0.32;
+  }
+
+  .rain-sheet {
+    position: absolute;
+    top: -480px;
+    bottom: 0;
+    left: -120px;
+    right: -120px;
+    background-image: var(--fx-rain);
+    background-repeat: repeat;
+    will-change: transform;
+  }
+
+  .rain-far .rain-sheet {
+    background-size: 96px 576px;
+    animation: rainFallFar 1.7s linear infinite;
+  }
+
+  .rain-near .rain-sheet {
+    background-size: 80px 480px;
+    animation: rainFallNear 1.15s linear infinite;
   }
 
   /* 4. Torre SoundSystem + Bocinas animadas + Humo/Vapor CSS + BASS SESSION */
@@ -959,6 +1186,33 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
     animation: subBassThump 1.75s cubic-bezier(0.22, 1, 0.36, 1) infinite;
   }
 
+  /* Ondas concéntricas del sub-bass sobre el río, sincronizadas con subBassThump */
+  .bass-ripples {
+    position: absolute;
+    left: 50%;
+    bottom: -11%;
+    width: 220%;
+    height: 30%;
+    transform: translateX(-50%);
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .bass-ripples span {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1.5px solid rgba(226, 246, 232, 0.55);
+    opacity: 0;
+    transform: scale(0.32);
+    will-change: transform, opacity;
+    animation: bassRipple 1.75s cubic-bezier(0.18, 0.62, 0.32, 1) infinite;
+  }
+
+  .bass-ripples span:nth-child(2) {
+    animation-delay: 0.875s;
+  }
+
   .tower-water-reflection {
     position: absolute;
     left: 4%;
@@ -974,6 +1228,56 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
     );
     filter: blur(3px);
     z-index: 1;
+  }
+
+  /* Niebla baja deslizándose por delante de los bajos y la base de la torre */
+  .tower-front-mist {
+    position: absolute;
+    left: -120%;
+    right: -120%;
+    bottom: -10%;
+    height: 62%;
+    z-index: 4;
+    pointer-events: none;
+  }
+
+  .mist-wisp {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(
+      ellipse at center,
+      rgba(235, 248, 238, 0.58) 0%,
+      rgba(168, 216, 193, 0.28) 46%,
+      rgba(143, 199, 176, 0) 78%
+    );
+    filter: blur(13px);
+    mix-blend-mode: screen;
+    will-change: transform, opacity;
+  }
+
+  .wisp-1 {
+    width: 66%;
+    height: 76%;
+    left: 2%;
+    bottom: 6%;
+    animation: mistRollRight 11.5s ease-in-out infinite alternate;
+  }
+
+  .wisp-2 {
+    width: 70%;
+    height: 82%;
+    right: 0%;
+    bottom: 2%;
+    animation: mistRollLeft 14s ease-in-out infinite alternate;
+  }
+
+  .wisp-3 {
+    width: 58%;
+    height: 62%;
+    left: 21%;
+    bottom: 18%;
+    opacity: 0.72;
+    animation: mistRollRight 9.5s ease-in-out 1.5s infinite alternate;
   }
 
   /* 5. Título CUMBRE RETUMBE + Orbe brillante VOL. 4 */
@@ -1140,7 +1444,7 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
     top: calc(100% + clamp(0.2rem, 0.55vw, 0.5rem));
     left: 50%;
     transform: translateX(-50%);
-    z-index: 4;
+    z-index: 5;
     width: min(92vw, 520px);
     text-align: center;
     pointer-events: auto;
@@ -1824,6 +2128,90 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
     }
   }
 
+  @keyframes mistRollRight {
+    0% {
+      opacity: 0.52;
+      transform: translate3d(-12%, 2px, 0) scaleX(0.96);
+    }
+    100% {
+      opacity: 0.88;
+      transform: translate3d(14%, -4px, 0) scaleX(1.08);
+    }
+  }
+
+  @keyframes mistRollLeft {
+    0% {
+      opacity: 0.48;
+      transform: translate3d(12%, -3px, 0) scaleX(1.05);
+    }
+    100% {
+      opacity: 0.82;
+      transform: translate3d(-14%, 3px, 0) scaleX(0.95);
+    }
+  }
+
+  @keyframes bassRipple {
+    0% {
+      opacity: 0.55;
+      transform: scale(0.32);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(1.18);
+    }
+  }
+
+  @keyframes rainFallFar {
+    0% {
+      transform: translate3d(0, 0, 0);
+    }
+    100% {
+      transform: translate3d(-96px, 576px, 0);
+    }
+  }
+
+  @keyframes rainFallNear {
+    0% {
+      transform: translate3d(0, 0, 0);
+    }
+    100% {
+      transform: translate3d(-80px, 480px, 0);
+    }
+  }
+
+  @keyframes rainRipple {
+    0% {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.2);
+    }
+    14% {
+      opacity: 0.65;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(2.4);
+    }
+  }
+
+  @keyframes skyFlash {
+    0%,
+    90%,
+    94%,
+    96.5%,
+    100% {
+      opacity: 0;
+    }
+    91.2% {
+      opacity: 0.72;
+    }
+    92.4% {
+      opacity: 0.14;
+    }
+    95% {
+      opacity: 0.9;
+    }
+  }
+
   /* Entrada ligera en scroll */
   [data-reveal] {
     opacity: 0;
@@ -1958,8 +2346,20 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
     .tower-svg-speakers,
     .smoke-plume,
     .valley-fog,
-    .river-shimmer {
+    .river-shimmer,
+    .mist-wisp,
+    .bass-ripples span,
+    .rain-sheet,
+    .rain-ripples span,
+    .sky-lightning {
       animation: none !important;
+    }
+
+    .rain-layer,
+    .rain-ripples,
+    .bass-ripples,
+    .sky-lightning {
+      display: none;
     }
 
     .plume-4 {
@@ -1972,6 +2372,10 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
 
     .valley-fog-surface {
       opacity: 0.55;
+    }
+
+    .mist-wisp {
+      opacity: 0.42;
     }
 
     [data-reveal] {

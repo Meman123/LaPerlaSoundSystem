@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- Textura de papel crema: manchas suaves + fibras + motas, todo procedural (feTurbulence) -->
+  <defs>
+    <!-- Manchas amplias (moteado de papel envejecido) -->
+    <filter id="mottle" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.0065" numOctaves="3" seed="7" stitchTiles="stitch" />
+      <feColorMatrix type="matrix"
+        values="0 0 0 0 0.45
+                0 0 0 0 0.39
+                0 0 0 0 0.25
+                1.5 0 0 0 -0.66" />
+    </filter>
+    <!-- Fibras oscuras horizontales alargadas -->
+    <filter id="fibers-dark" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.011 0.55" numOctaves="2" seed="21" stitchTiles="stitch" />
+      <feColorMatrix type="matrix"
+        values="0 0 0 0 0.36
+                0 0 0 0 0.31
+                0 0 0 0 0.2
+                5.5 0 0 0 -3.75" />
+    </filter>
+    <!-- Fibras claras (brillo del papel) -->
+    <filter id="fibers-light" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.008 0.32" numOctaves="2" seed="33" stitchTiles="stitch" />
+      <feColorMatrix type="matrix"
+        values="0 0 0 0 0.98
+                0 0 0 0 0.97
+                0 0 0 0 0.9
+                5 0 0 0 -3.4" />
+    </filter>
+    <!-- Motas finas tipo pulpa -->
+    <filter id="specks" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="1" seed="4" stitchTiles="stitch" />
+      <feColorMatrix type="matrix"
+        values="0 0 0 0 0.3
+                0 0 0 0 0.26
+                0 0 0 0 0.17
+                11 0 0 0 -8.1" />
+    </filter>
+  </defs>
+  <rect width="512" height="512" filter="url(#mottle)" opacity="0.3" />
+  <rect width="512" height="512" filter="url(#fibers-dark)" opacity="0.2" />
+  <rect width="512" height="512" filter="url(#fibers-light)" opacity="0.38" />
+  <rect width="512" height="512" filter="url(#specks)" opacity="0.45" />
+</svg>

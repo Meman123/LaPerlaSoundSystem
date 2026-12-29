@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="480" viewBox="0 0 80 480">
+  <!-- Tile de lluvia: pendiente 1/6 para que el loop diagonal (-80px, 480px) sea perfecto -->
+  <g stroke="#dff2e8" stroke-width="1.1" stroke-linecap="round" fill="none">
+    <line x1="8" y1="20" x2="4.33" y2="42" stroke-opacity="0.9" />
+    <line x1="26" y1="30" x2="24.5" y2="39" stroke-opacity="0.4" />
+    <line x1="52" y1="70" x2="49.67" y2="84" stroke-opacity="0.6" />
+    <line x1="64" y1="95" x2="62.67" y2="103" stroke-opacity="0.35" />
+    <line x1="30" y1="140" x2="25.67" y2="166" stroke-opacity="0.8" />
+    <line x1="70" y1="190" x2="68" y2="202" stroke-opacity="0.5" />
+    <line x1="46" y1="215" x2="43.5" y2="230" stroke-opacity="0.55" />
+    <line x1="16" y1="250" x2="13" y2="268" stroke-opacity="0.7" />
+    <line x1="60" y1="300" x2="56" y2="324" stroke-opacity="0.9" />
+    <line x1="40" y1="360" x2="38.33" y2="370" stroke-opacity="0.5" />
+    <line x1="4" y1="410" x2="0.67" y2="430" stroke-opacity="0.75" />
+    <line x1="74" y1="440" x2="71.33" y2="456" stroke-opacity="0.6" />
+  </g>
+</svg>

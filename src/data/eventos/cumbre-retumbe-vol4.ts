@@ -53,6 +53,10 @@ export interface EventoSoundSystemData {
     riverMaskOriginal: string;
     jaguar: string;
     titleGraphic: string;
+    /** Texturas y efectos procedurales (SVG) reutilizables en otros eventos */
+    fxPaper: string;
+    fxRain: string;
+    fxTopo: string;
   };
   headerPresenter: BrandPlaceholder;
   title: {
@@ -129,6 +133,9 @@ export const cumbreRetumbeVol4: EventoSoundSystemData = {
     riverMaskOriginal: '/assets/cumbre-vol4/rio-mascara.webp',
     jaguar: '/assets/cumbre-vol4/jaguar.webp',
     titleGraphic: '/assets/cumbre-vol4/titulo-cumbre-retumbe.webp',
+    fxPaper: '/assets/cumbre-vol4/fx-papel.svg',
+    fxRain: '/assets/cumbre-vol4/fx-lluvia.svg',
+    fxTopo: '/assets/cumbre-vol4/fx-topografia.svg',
   },
   headerPresenter: {
     brandMain: 'ALTIBAJO',
