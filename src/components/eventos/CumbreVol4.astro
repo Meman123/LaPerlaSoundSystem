@@ -24,29 +24,14 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
     --fx-topo: url(${evento.assets.fxTopo});
   `}
 >
-  <!-- Textura fija de grano de papel en SVG (feTurbulence) -->
-  <svg class="paper-grain-overlay" aria-hidden="true" focusable="false">
-    <filter id="cumbre-paper-grain" x="0%" y="0%" width="100%" height="100%">
-      <feTurbulence
-        type="fractalNoise"
-        baseFrequency="0.78"
-        numOctaves="4"
-        seed="14"
-        stitchTiles="stitch"
-        result="noise"
-      />
-      <feColorMatrix type="saturate" values="0" in="noise" result="monoNoise" />
-      <feComponentTransfer in="monoNoise">
-        <feFuncA type="linear" slope="0.32" />
-      </feComponentTransfer>
-    </filter>
-    <rect width="100%" height="100%" filter="url(#cumbre-paper-grain)" />
-  </svg>
+  <!-- Textura fija de grano de papel pre-renderizada (0% costo de filtro SVG en GPU) -->
+  <div class="paper-grain-overlay" aria-hidden="true"></div>
 
   <!-- Viñeta sutil de cartel serigrafiado sobre papel crema -->
   <div class="paper-vignette" aria-hidden="true"></div>
 
   <!-- Overlays GPU-only para el golpe de energía (opacity + transform, cero filter en la página completa) -->
+  <div class="energy-flash-layer energy-flash-hue" aria-hidden="true"></div>
   <div class="energy-flash-layer energy-flash-warm" aria-hidden="true"></div>
   <div class="energy-flash-layer energy-flash-cool" aria-hidden="true"></div>
 
@@ -1279,7 +1264,7 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
     color: var(--forest-dark);
   }
 
-  /* Grano de papel fijo (SVG feTurbulence) */
+  /* Grano de papel fijo pre-horneado en PNG 256x256 (idéntico visualmente, 60fps en móvil y PC) */
   .paper-grain-overlay {
     position: fixed;
     inset: 0;
@@ -1287,6 +1272,9 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
     height: 100vh;
     pointer-events: none;
     z-index: 60;
+    background-image: url('/assets/cumbre-vol4/fx-grain.png');
+    background-repeat: repeat;
+    background-size: 256px 256px;
     mix-blend-mode: multiply;
     opacity: 0.55;
   }
@@ -3059,6 +3047,17 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
     will-change: opacity, transform;
   }
 
+  .energy-flash-hue {
+    background: linear-gradient(
+      135deg,
+      #ff3d7f 0%,
+      #ffb020 35%,
+      #00e5a0 68%,
+      #4a6cff 100%
+    );
+    mix-blend-mode: hue;
+  }
+
   .energy-flash-warm {
     background:
       radial-gradient(ellipse 85% 75% at 50% 42%, rgba(255, 166, 48, 0.88) 0%, rgba(214, 122, 42, 0.58) 42%, rgba(255, 78, 118, 0.28) 76%, transparent 100%),
@@ -3071,12 +3070,43 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
       linear-gradient(225deg, rgba(84, 240, 196, 0.36) 0%, rgba(178, 255, 220, 0.28) 50%, rgba(84, 146, 255, 0.34) 100%);
   }
 
+  .cumbre-landing.is-energy-drop .energy-flash-hue {
+    animation: energyHueBurst 1.45s cubic-bezier(0.18, 0.9, 0.32, 1) both;
+  }
+
   .cumbre-landing.is-energy-drop .energy-flash-warm {
     animation: energyWarmBurst 1.45s cubic-bezier(0.18, 0.9, 0.32, 1) both;
   }
 
   .cumbre-landing.is-energy-drop .energy-flash-cool {
     animation: energyCoolBurst 1.5s cubic-bezier(0.18, 0.9, 0.32, 1) both;
+  }
+
+  @keyframes energyHueBurst {
+    0% {
+      opacity: 0;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    8% {
+      opacity: 0.95;
+      transform: translate3d(0, 0, 0) scale(1.04);
+    }
+    24% {
+      opacity: 0.45;
+      transform: translate3d(0, 0, 0) scale(1.02);
+    }
+    40% {
+      opacity: 0.82;
+      transform: translate3d(0, 0, 0) scale(1.04);
+    }
+    68% {
+      opacity: 0.24;
+      transform: translate3d(0, 0, 0) scale(1.01);
+    }
+    100% {
+      opacity: 0;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
   }
 
   .cumbre-landing.is-energy-drop .sky-lightning {

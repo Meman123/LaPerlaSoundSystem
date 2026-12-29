@@ -161,9 +161,9 @@ export const cumbreRetumbeVol4: EventoSoundSystemData = {
     riverMaskOriginal: '/assets/cumbre-vol4/rio-mascara.webp',
     jaguar: '/assets/cumbre-vol4/jaguar.webp',
     titleGraphic: '/assets/cumbre-vol4/titulo-cumbre-retumbe.webp',
-    fxPaper: '/assets/cumbre-vol4/fx-papel.svg',
+    fxPaper: '/assets/cumbre-vol4/fx-papel.webp',
     fxRain: '/assets/cumbre-vol4/fx-lluvia.svg',
-    fxTopo: '/assets/cumbre-vol4/fx-topografia.svg',
+    fxTopo: '/assets/cumbre-vol4/fx-topografia.webp',
   },
   headerPresenter: {
     brandMain: 'ALTIBAJO',
