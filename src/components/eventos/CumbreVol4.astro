@@ -137,14 +137,21 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
               <!-- Gotas de lluvia cayendo sobre el río (recortadas por la máscara del río) -->
               <div class="rain-ripples">
                 <span style="--rx: 22%; --ry: 34%; --rd: 0s;"></span>
-                <span style="--rx: 71%; --ry: 31%; --rd: 0.9s;"></span>
-                <span style="--rx: 38%; --ry: 46%; --rd: 1.7s;"></span>
-                <span style="--rx: 63%; --ry: 52%; --rd: 0.4s;"></span>
-                <span style="--rx: 28%; --ry: 61%; --rd: 2.3s;"></span>
-                <span style="--rx: 57%; --ry: 68%; --rd: 1.2s;"></span>
-                <span style="--rx: 46%; --ry: 79%; --rd: 2.8s;"></span>
-                <span style="--rx: 80%; --ry: 42%; --rd: 3.3s;"></span>
-                <span style="--rx: 14%; --ry: 44%; --rd: 1.5s;"></span>
+                <span style="--rx: 71%; --ry: 31%; --rd: 0.45s;"></span>
+                <span style="--rx: 38%; --ry: 46%; --rd: 0.9s;"></span>
+                <span style="--rx: 63%; --ry: 52%; --rd: 0.2s;"></span>
+                <span style="--rx: 28%; --ry: 61%; --rd: 1.25s;"></span>
+                <span style="--rx: 57%; --ry: 68%; --rd: 0.65s;"></span>
+                <span style="--rx: 46%; --ry: 79%; --rd: 1.5s;"></span>
+                <span style="--rx: 80%; --ry: 42%; --rd: 1.75s;"></span>
+                <span style="--rx: 14%; --ry: 44%; --rd: 0.8s;"></span>
+                <span style="--rx: 49%; --ry: 36%; --rd: 0.3s;"></span>
+                <span style="--rx: 33%; --ry: 54%; --rd: 1.1s;"></span>
+                <span style="--rx: 74%; --ry: 59%; --rd: 1.4s;"></span>
+                <span style="--rx: 42%; --ry: 65%; --rd: 1.85s;"></span>
+                <span style="--rx: 61%; --ry: 41%; --rd: 1.6s;"></span>
+                <span style="--rx: 25%; --ry: 49%; --rd: 1.05s;"></span>
+                <span style="--rx: 52%; --ry: 74%; --rd: 0.1s;"></span>
               </div>
             </div>
           </div>
@@ -808,7 +815,7 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
       radial-gradient(ellipse 40% 45% at 78% 45%, rgba(28, 46, 27, 0.5), transparent 75%);
   }
 
-  /* Relámpago lejano: destellos breves cada ~13s que retroiluminan las montañas */
+  /* Relámpago lejano: destellos breves y frecuentes (~6s) que retroiluminan las montañas */
   .sky-lightning {
     position: absolute;
     inset: 0;
@@ -826,7 +833,7 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
       );
     opacity: 0;
     mix-blend-mode: screen;
-    animation: skyFlash 13s linear 4s infinite;
+    animation: skyFlash 6s linear 0.6s infinite;
   }
 
   /* 2. Río con máscara orgánica en S */
@@ -887,7 +894,7 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
     border: 1.5px solid rgba(232, 248, 238, 0.6);
     opacity: 0;
     transform: translate(-50%, -50%) scale(0.2);
-    animation: rainRipple 3.6s cubic-bezier(0.2, 0.7, 0.3, 1) var(--rd) infinite;
+    animation: rainRipple 2s cubic-bezier(0.2, 0.7, 0.3, 1) var(--rd) infinite;
   }
 
   .rain-ripples span::after {
@@ -2185,30 +2192,30 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
       transform: translate(-50%, -50%) scale(0.2);
     }
     14% {
-      opacity: 0.65;
+      opacity: 0.78;
     }
     100% {
       opacity: 0;
-      transform: translate(-50%, -50%) scale(2.4);
+      transform: translate(-50%, -50%) scale(2.45);
     }
   }
 
   @keyframes skyFlash {
     0%,
+    78%,
+    84%,
     90%,
-    94%,
-    96.5%,
     100% {
       opacity: 0;
     }
-    91.2% {
-      opacity: 0.72;
+    80% {
+      opacity: 0.78;
     }
-    92.4% {
-      opacity: 0.14;
+    81.8% {
+      opacity: 0.16;
     }
-    95% {
-      opacity: 0.9;
+    86% {
+      opacity: 0.94;
     }
   }
 
@@ -2241,6 +2248,18 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
   /* ==========================================================================
      RESPONSIVE: TABLET & MÓVIL (CERO DESBORDES, CERO TEXTOS TAPADOS)
      ========================================================================== */
+  @media (min-width: 1500px) {
+    .lineup-section .central-container {
+      max-width: min(1540px, 84vw);
+    }
+  }
+
+  @media (min-width: 2000px) {
+    .lineup-section .central-container {
+      max-width: min(1760px, 80vw);
+    }
+  }
+
   @media (max-width: 899px) {
     .footer-columns {
       grid-template-columns: 1fr;
