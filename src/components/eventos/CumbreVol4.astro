@@ -49,6 +49,13 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
   <!-- Textura de papel (manchas, fibras y motas) que se desplaza con la página sobre el fondo beige -->
   <div class="paper-texture" aria-hidden="true"></div>
 
+  <!-- Selector de idioma ES | EN (cambia textos en vivo sin recargar ni cortar la música) -->
+  <div class="lang-switch" role="group" aria-label="Idioma / Language">
+    <button type="button" class="lang-btn is-active" data-lang="es" aria-pressed="true">ES</button>
+    <span class="lang-sep" aria-hidden="true">|</span>
+    <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+  </div>
+
   <!-- Encabezado: ALTIBAJO PRESENTA: (flota sobre el cielo, sin cortar las montañas) -->
   <header class="top-presenter" data-parallax="-0.025">
     <div class="central-container presenter-inner">
@@ -101,7 +108,7 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
         }
         {
           evento.headerPresenter.suffix && (
-            <span class="presenter-suffix">{evento.headerPresenter.suffix}</span>
+            <span class="presenter-suffix" data-i18n="presents">{evento.headerPresenter.suffix}</span>
           )
         }
       </p>
@@ -268,9 +275,9 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
 
             <div class="hero-side hero-side-right" data-parallax="-0.06">
               <p class="hero-date">
-                <span class="hero-light">{evento.heroInfo.date.dayName}</span>
+                <span class="hero-light" data-i18n="dayName">{evento.heroInfo.date.dayName}</span>
                 <span class="hero-orange hero-day-num">{evento.heroInfo.date.dayNumber}</span>
-                <span class="hero-orange">{evento.heroInfo.date.month}</span>
+                <span class="hero-orange" data-i18n="month">{evento.heroInfo.date.month}</span>
               </p>
             </div>
           </div>
@@ -296,18 +303,21 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
         <div class="mid-flanks-desktop">
           <div class="central-container mid-flanks-grid">
             <div class="flank-block flank-left" data-parallax="-0.04" data-reveal="left">
-              <h2 class="flank-heading">{evento.experience.visuals.heading}</h2>
+              <h2 class="flank-heading" data-i18n="visuals">{evento.experience.visuals.heading}</h2>
               <p class="flank-sub">{evento.experience.visuals.artist}</p>
             </div>
 
             <div class="flank-spacer" aria-hidden="true"></div>
 
             <div class="flank-block flank-right" data-parallax="-0.04" data-reveal="right">
-              <h2 class="flank-heading flank-heading-lg">{evento.experience.zones.heading}</h2>
+              <h2 class="flank-heading flank-heading-lg" data-i18n="zonesHeading">{evento.experience.zones.heading}</h2>
               <ul class="zones-list">
                 {
-                  evento.experience.zones.items.map((item) => (
-                    <li class:list={['zone-item', { 'zone-highlight': item.highlight }]}>
+                  evento.experience.zones.items.map((item, zIdx) => (
+                    <li
+                      class:list={['zone-item', { 'zone-highlight': item.highlight }]}
+                      data-i18n={`zone${zIdx}`}
+                    >
                       {item.label}
                     </li>
                   ))
@@ -321,16 +331,19 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
       <!-- En móvil (< 768px): Bloques laterales fluyen limpio debajo del jaguar sin taparlo -->
       <div class="central-container mid-flanks-mobile">
         <div class="flank-block flank-left" data-reveal="left">
-          <h2 class="flank-heading">{evento.experience.visuals.heading}</h2>
+          <h2 class="flank-heading" data-i18n="visuals">{evento.experience.visuals.heading}</h2>
           <p class="flank-sub">{evento.experience.visuals.artist}</p>
         </div>
 
         <div class="flank-block flank-right" data-reveal="right">
-          <h2 class="flank-heading flank-heading-lg">{evento.experience.zones.heading}</h2>
+          <h2 class="flank-heading flank-heading-lg" data-i18n="zonesHeading">{evento.experience.zones.heading}</h2>
           <ul class="zones-list">
             {
-              evento.experience.zones.items.map((item) => (
-                <li class:list={['zone-item', { 'zone-highlight': item.highlight }]}>
+              evento.experience.zones.items.map((item, zIdx) => (
+                <li
+                  class:list={['zone-item', { 'zone-highlight': item.highlight }]}
+                  data-i18n={`zone${zIdx}`}
+                >
                   {item.label}
                 </li>
               ))
@@ -338,6 +351,29 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
           </ul>
         </div>
       </div>
+
+      <!-- CTA principal centrado bajo el jaguar / inicio del recorrido -->
+      {
+        evento.payment && (
+          <div class="hero-cta-wrap">
+            <button
+              type="button"
+              class="buy-ticket-btn buy-ticket-btn--hero"
+              data-open-ticket-modal
+              aria-haspopup="dialog"
+              aria-controls="ticket-modal"
+            >
+              <span class="buy-btn-text" data-i18n="ctaLabel">{evento.payment.ctaLabel}</span>
+              <span class="buy-btn-sub" data-i18n="ctaSub">PAGAR CON {evento.payment.methodLabel}</span>
+            </button>
+            {evento.audio && (
+              <button type="button" class="hero-audio-invite" data-trigger-audio>
+                <span data-i18n="heroAudioInvite">Activa el sonido para la experiencia completa</span>
+              </button>
+            )}
+          </div>
+        )
+      }
     </section>
 
     <!-- Sección LINEUP en patrón zigzag fiel al flyer -->
@@ -349,28 +385,60 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
 
         <ol class="lineup-zigzag">
           {
-            evento.lineup.artists.map((artist, idx) => (
-              <li
-                class:list={[
-                  'lineup-item',
-                  `is-${artist.side}`,
-                  `tier-${artist.tier ?? 'resident'}`,
-                ]}
-                data-reveal={artist.side}
-                style={`--stagger-idx: ${idx};`}
-              >
-                <div class="artist-card">
-                  <span class="artist-origin">{artist.origin}</span>
-                  <h3 class="artist-name">{artist.name}</h3>
-                  <span class="artist-rule" aria-hidden="true" />
-                  <p class="artist-tags">
-                    {artist.tags.map((tag) => (
-                      <span class="artist-tag">{tag}</span>
-                    ))}
-                  </p>
-                </div>
-              </li>
-            ))
+            evento.lineup.artists.map((artist, idx) => {
+              const hasProfile = Boolean(artist.photo || artist.bio);
+              return (
+                <li
+                  class:list={[
+                    'lineup-item',
+                    `is-${artist.side}`,
+                    `tier-${artist.tier ?? 'resident'}`,
+                  ]}
+                  data-reveal={artist.side}
+                  style={`--stagger-idx: ${idx};`}
+                >
+                  {hasProfile ? (
+                    <button
+                      type="button"
+                      class="artist-card artist-trigger"
+                      data-artist-id={artist.id}
+                      data-artist-name={artist.name}
+                      data-artist-origin={artist.origin}
+                      data-artist-subtitle={artist.subtitle ?? ''}
+                      data-artist-tags={artist.tags.join(' ')}
+                      data-artist-photo={artist.photo ?? ''}
+                      data-artist-bio-es={JSON.stringify(artist.bio?.es ?? [])}
+                      data-artist-bio-en={JSON.stringify(artist.bio?.en ?? [])}
+                      aria-haspopup="dialog"
+                      aria-controls="artist-modal"
+                    >
+                      <span class="artist-origin-row">
+                        <span class="artist-origin">{artist.origin}</span>
+                        <span class="artist-bio-badge" data-i18n="bioBadge">[+ BIO]</span>
+                      </span>
+                      <h3 class="artist-name">{artist.name}</h3>
+                      <span class="artist-rule" aria-hidden="true" />
+                      <p class="artist-tags">
+                        {artist.tags.map((tag) => (
+                          <span class="artist-tag">{tag}</span>
+                        ))}
+                      </p>
+                    </button>
+                  ) : (
+                    <div class="artist-card">
+                      <span class="artist-origin">{artist.origin}</span>
+                      <h3 class="artist-name">{artist.name}</h3>
+                      <span class="artist-rule" aria-hidden="true" />
+                      <p class="artist-tags">
+                        {artist.tags.map((tag) => (
+                          <span class="artist-tag">{tag}</span>
+                        ))}
+                      </p>
+                    </div>
+                  )}
+                </li>
+              );
+            })
           }
         </ol>
       </div>
@@ -383,7 +451,7 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
       <div class="footer-columns" data-reveal="up">
         <!-- Columna Izquierda: LUGAR -->
         <div class="footer-col footer-venue">
-          <h2 class="venue-heading">{evento.footer.venue.heading}</h2>
+          <h2 class="venue-heading" data-i18n="venue">{evento.footer.venue.heading}</h2>
           <p class="venue-lines">
             {
               evento.footer.venue.lines.map((line) => (
@@ -397,7 +465,7 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
         <div class="footer-col footer-amplifier">
           {
             evento.footer.amplifier.prefix && (
-              <p class="amplifier-prefix">{evento.footer.amplifier.prefix}</p>
+              <p class="amplifier-prefix" data-i18n="amplifiedBy">{evento.footer.amplifier.prefix}</p>
             )
           }
           {
@@ -435,21 +503,38 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
           }
         </div>
 
-        <!-- Columna Derecha: Etapas de boletería -->
+        <!-- Columna Derecha: Etapas de boletería + CTA Nequi -->
         <div class="footer-col footer-tickets">
           <ul class="tickets-list">
             {
-              evento.footer.tickets.map((stage) => (
+              evento.footer.tickets.map((stage, tIdx) => (
                 <li class="ticket-item">
                   <div class="ticket-main">
-                    <span class="ticket-label">{stage.label}</span>
+                    <span class="ticket-label" data-i18n={`ticketLabel${tIdx}`}>{stage.label}</span>
                     <span class="ticket-price">{stage.price}</span>
                   </div>
-                  {stage.note && <span class="ticket-note">{stage.note}</span>}
+                  {stage.note && (
+                    <span class="ticket-note" data-i18n={`ticketNote${tIdx}`}>{stage.note}</span>
+                  )}
                 </li>
               ))
             }
           </ul>
+
+          {
+            evento.payment && (
+              <button
+                type="button"
+                class="buy-ticket-btn buy-ticket-btn--footer"
+                data-open-ticket-modal
+                aria-haspopup="dialog"
+                aria-controls="ticket-modal"
+              >
+                <span class="buy-btn-text" data-i18n="ctaLabel">{evento.payment.ctaLabel}</span>
+                <span class="buy-btn-sub" data-i18n="ctaSub">PAGAR CON {evento.payment.methodLabel}</span>
+              </button>
+            )
+          }
         </div>
       </div>
 
@@ -477,6 +562,164 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
       </div>
     </div>
   </footer>
+
+  {
+    evento.payment && (
+      <dialog
+        id="ticket-modal"
+        class="ticket-modal"
+        aria-labelledby="ticket-modal-title"
+        data-event-name={`${evento.title.fullText} ${evento.title.orbLabel}`}
+        data-stage-name={evento.payment.activeStageName}
+        data-unit-price={evento.payment.activeStagePrice}
+        data-account-number={evento.payment.accountNumber}
+        data-wa-url={evento.payment.whatsappUrl}
+      >
+        <div class="modal-card">
+          <button
+            type="button"
+            class="modal-close"
+            id="close-ticket-modal"
+            aria-label="Cerrar ventana de compra"
+          >
+            &times;
+          </button>
+
+          <p class="modal-kicker">
+            {evento.title.fullText} {evento.title.orbLabel}
+          </p>
+          <h2 id="ticket-modal-title" class="modal-title">
+            <span data-i18n="modalStage">{evento.payment.activeStageName}</span>
+            {evento.payment.activeStageNote && (
+              <span class="modal-stage-note" data-i18n="modalStageNote">{evento.payment.activeStageNote}</span>
+            )}
+          </h2>
+
+          <div class="modal-qty-row">
+            <span class="modal-label" data-i18n="modalQtyLabel">CANTIDAD DE BOLETAS</span>
+            <div class="qty-control" role="group" aria-label="Cantidad de boletas">
+              <button type="button" class="qty-btn" id="qty-minus" aria-label="Quitar una boleta">
+                &minus;
+              </button>
+              <output id="qty-value" class="qty-value" aria-live="polite">
+                1
+              </output>
+              <button type="button" class="qty-btn" id="qty-plus" aria-label="Agregar una boleta">
+                +
+              </button>
+            </div>
+          </div>
+
+          <div class="modal-total-row">
+            <span class="modal-label" data-i18n="modalTotalLabel">TOTAL A TRANSFERIR</span>
+            <strong id="ticket-total" class="modal-total">
+              ${evento.payment.activeStagePrice.toLocaleString('es-CO')} COP
+            </strong>
+          </div>
+
+          <div class="nequi-box">
+            <span class="nequi-badge" data-i18n="modalTransferBadge">TRANSFERIR POR {evento.payment.methodLabel}</span>
+            <div class="nequi-number-row">
+              <span class="nequi-number">{evento.payment.accountDisplay}</span>
+              <button type="button" class="copy-btn" id="copy-nequi-btn" data-i18n="copyBtn">
+                COPIAR
+              </button>
+            </div>
+            <p class="nequi-holder">
+              <span data-i18n="holderLabel">Titular:</span> <strong>{evento.payment.accountHolder}</strong>
+            </p>
+            {evento.payment.qrImage && (
+              <img
+                src={evento.payment.qrImage}
+                alt={`QR ${evento.payment.methodLabel} ${evento.payment.accountHolder}`}
+                class="nequi-qr"
+              />
+            )}
+          </div>
+
+          <a
+            id="send-receipt-btn"
+            href={evento.payment.whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="wa-confirm-btn"
+            data-i18n="waConfirmBtn"
+          >
+            ENVIAR COMPROBANTE POR WHATSAPP
+          </a>
+
+          <p class="modal-footnote" data-i18n="modalFootnote">
+            Adjunta el pantallazo de la transferencia y tu nombre completo para registrarte en lista.
+          </p>
+        </div>
+      </dialog>
+    )
+  }
+
+  <!-- Modal de ficha/biografía del artista -->
+  <dialog id="artist-modal" class="artist-modal" aria-labelledby="artist-modal-name">
+    <div class="artist-modal-card">
+      <button
+        type="button"
+        class="modal-close artist-modal-close"
+        id="close-artist-modal"
+        aria-label="Cerrar ficha del artista"
+      >
+        &times;
+      </button>
+
+      <div class="artist-modal-media" id="artist-modal-media">
+        <img id="artist-modal-photo" src="" alt="" class="artist-modal-photo" />
+      </div>
+
+      <div class="artist-modal-body">
+        <span id="artist-modal-origin" class="artist-modal-origin"></span>
+        <h2 id="artist-modal-name" class="artist-modal-name"></h2>
+        <p id="artist-modal-subtitle" class="artist-modal-subtitle"></p>
+        <p id="artist-modal-tags" class="artist-modal-tags"></p>
+        <div id="artist-modal-bio" class="artist-modal-bio"></div>
+      </div>
+    </div>
+  </dialog>
+
+  {
+    evento.audio && (
+      <>
+        <audio
+          id="bg-audio"
+          src={evento.audio.src}
+          preload="none"
+          loop
+          data-volume={evento.audio.volume ?? 0.45}
+          aria-hidden="true"
+        />
+        <div class="audio-fab-wrap">
+          <span class="audio-tooltip" id="audio-tooltip" data-i18n="audioTooltip" aria-hidden="true">
+            ¡Activa el sonido!
+          </span>
+          <button
+            type="button"
+            id="audio-toggle"
+            class="audio-toggle"
+            aria-label="Reproducir música de fondo"
+            aria-pressed="false"
+          >
+            <span class="audio-pulse-ring" aria-hidden="true"></span>
+            <svg class="audio-play-icon" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+              <path d="M4 2.5L13.5 8L4 13.5V2.5Z" fill="currentColor" />
+            </svg>
+            <span class="eq-bars" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+              <i />
+            </span>
+            <span class="audio-label">{evento.audio.label}</span>
+          </button>
+        </div>
+      </>
+    )
+  }
 </div>
 
 <script>
@@ -552,6 +795,466 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
   };
 
   initCumbreInteractions();
+
+  // Modal de compra de boletas (Nequi + copiar número + WhatsApp prellenado)
+  const initTicketModal = () => {
+    const dialog = document.getElementById('ticket-modal') as HTMLDialogElement | null;
+    const openBtns = document.querySelectorAll<HTMLButtonElement>('[data-open-ticket-modal]');
+    const closeBtn = document.getElementById('close-ticket-modal');
+    const minusBtn = document.getElementById('qty-minus') as HTMLButtonElement | null;
+    const plusBtn = document.getElementById('qty-plus') as HTMLButtonElement | null;
+    const qtyOutput = document.getElementById('qty-value');
+    const totalEl = document.getElementById('ticket-total');
+    const copyBtn = document.getElementById('copy-nequi-btn') as HTMLButtonElement | null;
+    const waBtn = document.getElementById('send-receipt-btn') as HTMLAnchorElement | null;
+
+    if (!dialog || !openBtns.length) return;
+
+    const eventName = dialog.dataset.eventName || 'CUMBRE RETUMBE VOL. 4';
+    const stageName = dialog.dataset.stageName || 'PREVENTA';
+    const unitPrice = parseInt(dialog.dataset.unitPrice || '15000', 10);
+    const accountNumber = dialog.dataset.accountNumber || '';
+    const baseWaUrl = dialog.dataset.waUrl || '';
+
+    let qty = 1;
+    const maxQty = 10;
+
+    const formatCOP = (value: number) => `$${value.toLocaleString('es-CO')} COP`;
+
+    const syncState = () => {
+      const total = qty * unitPrice;
+      if (qtyOutput) qtyOutput.textContent = String(qty);
+      if (totalEl) totalEl.textContent = formatCOP(total);
+      if (minusBtn) minusBtn.disabled = qty <= 1;
+      if (plusBtn) plusBtn.disabled = qty >= maxQty;
+
+      if (waBtn && baseWaUrl) {
+        const plural = qty === 1 ? 'boleta' : 'boletas';
+        const message = `Hola! Acabo de transferir ${formatCOP(total)} por Nequi para ${qty} ${plural} de ${stageName} (${eventName}). Adjunto comprobante y mi nombre completo:`;
+        waBtn.href = `${baseWaUrl}?text=${encodeURIComponent(message)}`;
+      }
+    };
+
+    openBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        syncState();
+        dialog.showModal();
+      });
+    });
+
+    closeBtn?.addEventListener('click', () => dialog.close());
+
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+
+    minusBtn?.addEventListener('click', () => {
+      if (qty > 1) {
+        qty -= 1;
+        syncState();
+      }
+    });
+
+    plusBtn?.addEventListener('click', () => {
+      if (qty < maxQty) {
+        qty += 1;
+        syncState();
+      }
+    });
+
+    let copyTimer: number | undefined;
+    copyBtn?.addEventListener('click', async () => {
+      if (!accountNumber) return;
+      try {
+        await navigator.clipboard.writeText(accountNumber);
+      } catch {
+        const tmp = document.createElement('textarea');
+        tmp.value = accountNumber;
+        tmp.setAttribute('readonly', '');
+        tmp.style.position = 'fixed';
+        tmp.style.opacity = '0';
+        document.body.appendChild(tmp);
+        tmp.select();
+        document.execCommand('copy');
+        document.body.removeChild(tmp);
+      }
+
+      copyBtn.textContent = '¡COPIADO!';
+      copyBtn.classList.add('is-copied');
+      window.clearTimeout(copyTimer);
+      copyTimer = window.setTimeout(() => {
+        copyBtn.textContent = 'COPIAR';
+        copyBtn.classList.remove('is-copied');
+      }, 2000);
+    });
+
+    syncState();
+  };
+
+  initTicketModal();
+
+  // Audio ambiente con precarga diferida (lazy) y golpe de energía marcado al dar Play
+  const initBgAudio = () => {
+    const audio = document.getElementById('bg-audio') as HTMLAudioElement | null;
+    const toggleBtn = document.getElementById('audio-toggle') as HTMLButtonElement | null;
+    const labelEl = toggleBtn?.querySelector('.audio-label');
+    const landing = document.querySelector<HTMLElement>('.cumbre-landing');
+
+    if (!audio || !toggleBtn || !landing) return;
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const targetVolume = Math.max(0.05, Math.min(1, parseFloat(audio.dataset.volume || '0.45')));
+    const defaultLabel = labelEl?.textContent || 'PONLE PLAY';
+
+    let fadeFrame: number | undefined;
+    let dropTimer: number | undefined;
+    let isPreloaded = false;
+
+    const triggerEnergyDrop = () => {
+      if (prefersReducedMotion) return;
+      landing.classList.remove('is-energy-drop');
+      // Forzar reflow para que el golpe de energía se repita si pausan y reanudan
+      void landing.offsetWidth;
+      landing.classList.add('is-energy-drop');
+      window.clearTimeout(dropTimer);
+      dropTimer = window.setTimeout(() => {
+        landing.classList.remove('is-energy-drop');
+      }, 1550);
+    };
+
+    const preloadAudio = () => {
+      if (isPreloaded) return;
+      const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+      if (conn?.saveData) return;
+      isPreloaded = true;
+      audio.preload = 'auto';
+      audio.load();
+    };
+
+    const schedulePreload = () => {
+      if ('requestIdleCallback' in window) {
+        (
+          window as Window & {
+            requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => void;
+          }
+        ).requestIdleCallback(preloadAudio, { timeout: 2500 });
+      } else {
+        window.setTimeout(preloadAudio, 1500);
+      }
+    };
+
+    if (document.readyState === 'complete') {
+      schedulePreload();
+    } else {
+      window.addEventListener('load', schedulePreload, { once: true });
+    }
+
+    const fadeVolume = (to: number, durationMs: number, onDone?: () => void) => {
+      if (fadeFrame) window.cancelAnimationFrame(fadeFrame);
+      const from = audio.volume;
+      const start = performance.now();
+
+      const step = (now: number) => {
+        const t = Math.min(1, (now - start) / durationMs);
+        audio.volume = from + (to - from) * t;
+        if (t < 1) {
+          fadeFrame = window.requestAnimationFrame(step);
+        } else {
+          fadeFrame = undefined;
+          onDone?.();
+        }
+      };
+
+      fadeFrame = window.requestAnimationFrame(step);
+    };
+
+    const tooltipEl = document.getElementById('audio-tooltip');
+    let tooltipTimer: number | undefined;
+    if (tooltipEl) {
+      window.setTimeout(() => {
+        if (!toggleBtn.classList.contains('has-interacted')) {
+          tooltipEl.classList.add('is-visible');
+          tooltipTimer = window.setTimeout(() => {
+            tooltipEl.classList.remove('is-visible');
+          }, 7500);
+        }
+      }, 1200);
+    }
+
+    const setPlayingUI = (playing: boolean) => {
+      toggleBtn.classList.toggle('is-playing', playing);
+      toggleBtn.classList.add('has-interacted');
+      tooltipEl?.classList.remove('is-visible');
+      window.clearTimeout(tooltipTimer);
+      toggleBtn.setAttribute('aria-pressed', String(playing));
+      const lang = (window as Window & { __cumbreLang?: 'es' | 'en' }).__cumbreLang || 'es';
+      toggleBtn.setAttribute(
+        'aria-label',
+        playing
+          ? lang === 'en'
+            ? 'Pause background music'
+            : 'Pausar música de fondo'
+          : lang === 'en'
+            ? 'Play background music'
+            : 'Reproducir música de fondo'
+      );
+      if (labelEl) {
+        labelEl.textContent = playing
+          ? lang === 'en'
+            ? 'PLAYING'
+            : 'SONANDO'
+          : lang === 'en'
+            ? 'HIT PLAY'
+            : defaultLabel;
+      }
+    };
+
+    const togglePlay = async () => {
+      if (audio.paused) {
+        try {
+          if (!isPreloaded) {
+            isPreloaded = true;
+            audio.preload = 'auto';
+          }
+          audio.volume = 0;
+          await audio.play();
+          setPlayingUI(true);
+          triggerEnergyDrop();
+          fadeVolume(targetVolume, 850);
+        } catch {
+          setPlayingUI(false);
+        }
+      } else {
+        setPlayingUI(false);
+        fadeVolume(0, 260, () => {
+          audio.pause();
+        });
+      }
+    };
+
+    toggleBtn.addEventListener('click', togglePlay);
+    document.querySelectorAll<HTMLElement>('[data-trigger-audio]').forEach((el) => {
+      el.addEventListener('click', () => {
+        if (audio.paused) {
+          togglePlay();
+        } else {
+          toggleBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      });
+    });
+  };
+
+  initBgAudio();
+
+  // Ficha/modal de artista + selector de idioma ES | EN (instantáneo, sin recargar la página)
+  const I18N: Record<'es' | 'en', Record<string, string>> = {
+    es: {
+      presents: 'PRESENTA:',
+      dayName: 'SÁBADO',
+      month: 'ENERO',
+      visuals: 'VISUALES',
+      zonesHeading: 'ZONAS DE:',
+      zone0: 'COMIDAS',
+      zone1: 'BEBIDAS',
+      zone2: 'EMPRENDIMIENTOS',
+      zone3: '420 FRIENDLY',
+      ctaLabel: 'COMPRAR BOLETA · 15K',
+      ctaSub: 'PAGAR CON NEQUI',
+      heroAudioInvite: 'Activa el sonido para la experiencia completa',
+      bioBadge: '[+ BIO]',
+      venue: 'LUGAR',
+      amplifiedBy: 'AMPLIFICA:',
+      ticketLabel0: 'PREVENTA:',
+      ticketNote0: '(30 boletas)',
+      ticketLabel1: 'SEGUNDA ETAPA:',
+      ticketNote1: '(hasta el 15 de enero)',
+      ticketLabel2: 'TAQUILLA:',
+      modalStage: 'PREVENTA',
+      modalStageNote: '(30 boletas)',
+      modalQtyLabel: 'CANTIDAD DE BOLETAS',
+      modalTotalLabel: 'TOTAL A TRANSFERIR',
+      modalTransferBadge: 'TRANSFERIR POR NEQUI',
+      copyBtn: 'COPIAR',
+      holderLabel: 'Titular:',
+      waConfirmBtn: 'ENVIAR COMPROBANTE POR WHATSAPP',
+      modalFootnote:
+        'Adjunta el pantallazo de la transferencia y tu nombre completo para registrarte en lista.',
+      audioTooltip: '¡Activa el sonido!',
+    },
+    en: {
+      presents: 'PRESENTS:',
+      dayName: 'SATURDAY',
+      month: 'JANUARY',
+      visuals: 'VISUALS',
+      zonesHeading: 'ZONES:',
+      zone0: 'FOOD',
+      zone1: 'DRINKS',
+      zone2: 'LOCAL BRANDS',
+      zone3: '420 FRIENDLY',
+      ctaLabel: 'BUY TICKET · 15K',
+      ctaSub: 'PAY WITH NEQUI',
+      heroAudioInvite: 'Turn on sound for the full experience',
+      bioBadge: '[+ BIO]',
+      venue: 'VENUE',
+      amplifiedBy: 'AMPLIFIED BY:',
+      ticketLabel0: 'PRESALE:',
+      ticketNote0: '(30 tickets)',
+      ticketLabel1: 'STAGE 2:',
+      ticketNote1: '(until January 15)',
+      ticketLabel2: 'AT THE DOOR:',
+      modalStage: 'PRESALE',
+      modalStageNote: '(30 tickets)',
+      modalQtyLabel: 'NUMBER OF TICKETS',
+      modalTotalLabel: 'TOTAL TO TRANSFER',
+      modalTransferBadge: 'TRANSFER VIA NEQUI',
+      copyBtn: 'COPY',
+      holderLabel: 'Account holder:',
+      waConfirmBtn: 'SEND RECEIPT ON WHATSAPP',
+      modalFootnote:
+        'Attach your transfer screenshot and full name so we can add you to the guest list.',
+      audioTooltip: 'Turn on sound!',
+    },
+  };
+
+  let currentArtistBtn: HTMLElement | null = null;
+  const renderArtistBio = (btn: HTMLElement, lang: 'es' | 'en') => {
+    const bioContainer = document.getElementById('artist-modal-bio');
+    if (!bioContainer) return;
+    const raw =
+      lang === 'en'
+        ? btn.dataset.artistBioEn || btn.dataset.artistBioEs || '[]'
+        : btn.dataset.artistBioEs || '[]';
+    let paragraphs: string[] = [];
+    try {
+      paragraphs = JSON.parse(raw);
+    } catch {
+      paragraphs = [];
+    }
+    bioContainer.innerHTML = '';
+    for (const text of paragraphs) {
+      const p = document.createElement('p');
+      p.textContent = text;
+      bioContainer.appendChild(p);
+    }
+  };
+
+  const applyLanguage = (lang: 'es' | 'en') => {
+    (window as Window & { __cumbreLang?: 'es' | 'en' }).__cumbreLang = lang;
+    document.documentElement.lang = lang;
+    try {
+      localStorage.setItem('cumbre-lang', lang);
+    } catch {
+      // Ignore storage errors
+    }
+
+    const dict = I18N[lang];
+    document.querySelectorAll<HTMLElement>('[data-i18n]').forEach((el) => {
+      const key = el.dataset.i18n;
+      if (key && dict[key]) el.textContent = dict[key];
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('.lang-btn').forEach((btn) => {
+      const active = btn.dataset.lang === lang;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+
+    // Sincronizar etiqueta actual del botón de audio
+    const audioEl = document.getElementById('bg-audio') as HTMLAudioElement | null;
+    const audioLabel = document.querySelector('#audio-toggle .audio-label');
+    if (audioEl && audioLabel) {
+      audioLabel.textContent = audioEl.paused
+        ? lang === 'en'
+          ? 'HIT PLAY'
+          : 'PONLE PLAY'
+        : lang === 'en'
+          ? 'PLAYING'
+          : 'SONANDO';
+    }
+
+    // Si hay una ficha de artista abierta, traducirla en vivo
+    if (currentArtistBtn) {
+      renderArtistBio(currentArtistBtn, lang);
+    }
+  };
+
+  const initI18n = () => {
+    let saved: 'es' | 'en' = 'es';
+    try {
+      const raw = localStorage.getItem('cumbre-lang');
+      if (raw === 'en' || raw === 'es') saved = raw;
+    } catch {
+      // Default ES
+    }
+    applyLanguage(saved);
+
+    document.querySelectorAll<HTMLButtonElement>('.lang-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const next = btn.dataset.lang === 'en' ? 'en' : 'es';
+        applyLanguage(next);
+      });
+    });
+  };
+
+  const initArtistModal = () => {
+    const dialog = document.getElementById('artist-modal') as HTMLDialogElement | null;
+    const closeBtn = document.getElementById('close-artist-modal');
+    const mediaWrap = document.getElementById('artist-modal-media');
+    const photoEl = document.getElementById('artist-modal-photo') as HTMLImageElement | null;
+    const originEl = document.getElementById('artist-modal-origin');
+    const nameEl = document.getElementById('artist-modal-name');
+    const subtitleEl = document.getElementById('artist-modal-subtitle');
+    const tagsEl = document.getElementById('artist-modal-tags');
+
+    if (!dialog) return;
+
+    document.querySelectorAll<HTMLButtonElement>('.artist-trigger').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentArtistBtn = btn;
+        const lang = (window as Window & { __cumbreLang?: 'es' | 'en' }).__cumbreLang || 'es';
+        const photo = btn.dataset.artistPhoto || '';
+        const name = btn.dataset.artistName || '';
+        const subtitle = btn.dataset.artistSubtitle || '';
+
+        if (originEl) originEl.textContent = btn.dataset.artistOrigin || '';
+        if (nameEl) nameEl.textContent = name;
+        if (subtitleEl) {
+          subtitleEl.textContent = subtitle;
+          subtitleEl.hidden = !subtitle;
+        }
+        if (tagsEl) tagsEl.textContent = btn.dataset.artistTags || '';
+
+        if (mediaWrap && photoEl) {
+          if (photo) {
+            photoEl.src = photo;
+            photoEl.alt = name;
+            mediaWrap.hidden = false;
+          } else {
+            photoEl.src = '';
+            mediaWrap.hidden = true;
+          }
+        }
+
+        renderArtistBio(btn, lang);
+        dialog.showModal();
+        const cardEl = dialog.querySelector<HTMLElement>('.artist-modal-card');
+        const bodyEl = dialog.querySelector<HTMLElement>('.artist-modal-body');
+        if (cardEl) cardEl.scrollTop = 0;
+        if (bodyEl) bodyEl.scrollTop = 0;
+      });
+    });
+
+    closeBtn?.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+    dialog.addEventListener('close', () => {
+      currentArtistBtn = null;
+    });
+  };
+
+  initI18n();
+  initArtistModal();
 </script>
 
 <style>
@@ -1621,7 +2324,7 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
   .lineup-section {
     position: relative;
     z-index: 10;
-    margin-top: clamp(-2.5rem, -3.5vw, -0.75rem);
+    margin-top: 0;
     padding-bottom: clamp(2.5rem, 5vw, 4.5rem);
   }
 
@@ -1979,6 +2682,948 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
     margin-top: 0.04rem;
   }
 
+  /* Botón principal de compra (Nequi) */
+  .buy-ticket-btn {
+    margin-top: 1.05rem;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.12rem;
+    padding: 0.65rem 1.35rem;
+    border: 2px solid #20311d;
+    border-radius: 4px;
+    background-color: var(--burnt-orange);
+    color: #fffaf0;
+    box-shadow: 4px 4px 0 #20311d;
+    cursor: pointer;
+    transition:
+      transform 0.16s ease,
+      box-shadow 0.16s ease,
+      background-color 0.16s ease;
+  }
+
+  .buy-ticket-btn:hover,
+  .buy-ticket-btn:focus-visible {
+    transform: translate(-1px, -1px);
+    box-shadow: 5px 5px 0 #20311d;
+    background-color: #c66d20;
+    outline: none;
+  }
+
+  .buy-ticket-btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 #20311d;
+  }
+
+  .buy-btn-text {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.18rem, 1.75vw, 1.42rem);
+    line-height: 1;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .buy-btn-sub {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.94;
+  }
+
+  /* Modal de pago Nequi */
+  .ticket-modal {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    width: min(92vw, 430px);
+    max-width: none;
+    overflow: visible;
+  }
+
+  .ticket-modal::backdrop {
+    background: rgba(18, 30, 17, 0.72);
+    backdrop-filter: blur(4px);
+  }
+
+  .modal-card {
+    position: relative;
+    padding: 1.5rem 1.45rem 1.35rem;
+    background-color: var(--paper-bg);
+    background-image: var(--fx-paper);
+    background-size: 512px 512px;
+    border: 2.5px solid #20311d;
+    border-radius: 6px;
+    box-shadow: 8px 8px 0 #20311d;
+    color: var(--forest-dark);
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 0.6rem;
+    right: 0.7rem;
+    width: 34px;
+    height: 34px;
+    border: 0;
+    background: transparent;
+    color: var(--forest-dark);
+    font-size: 1.8rem;
+    line-height: 1;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .modal-close:hover,
+  .modal-close:focus-visible {
+    color: var(--burnt-orange);
+    background-color: rgba(32, 49, 29, 0.08);
+    outline: none;
+  }
+
+  .modal-kicker {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-size: 0.74rem;
+    letter-spacing: 0.1em;
+    color: var(--spruce-teal);
+    text-transform: uppercase;
+  }
+
+  .modal-title {
+    margin: 0.18rem 0 1.05rem;
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.95rem, 6vw, 2.45rem);
+    line-height: 0.95;
+    letter-spacing: 0.03em;
+    color: var(--burnt-orange);
+    text-transform: uppercase;
+  }
+
+  .modal-stage-note {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: 0.8rem;
+    letter-spacing: 0.02em;
+    color: var(--forest-dark);
+    text-transform: none;
+  }
+
+  .modal-qty-row,
+  .modal-total-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-block: 0.65rem;
+    border-top: 1px solid rgba(40, 60, 36, 0.18);
+  }
+
+  .modal-label {
+    font-family: var(--font-condensed);
+    font-weight: 400;
+    font-size: 1.15rem;
+    letter-spacing: 0.05em;
+    color: var(--spruce-teal);
+    text-transform: uppercase;
+  }
+
+  .qty-control {
+    display: inline-flex;
+    align-items: center;
+    border: 2px solid #20311d;
+    border-radius: 4px;
+    background-color: #f4f1e2;
+  }
+
+  .qty-btn {
+    width: 34px;
+    height: 34px;
+    border: 0;
+    background: transparent;
+    color: #20311d;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 1.15rem;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+  }
+
+  .qty-btn:hover:not(:disabled) {
+    background-color: rgba(214, 122, 42, 0.22);
+  }
+
+  .qty-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  .qty-value {
+    min-width: 2.2rem;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 1rem;
+    color: #192316;
+  }
+
+  .modal-total {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 1.2rem;
+    color: #192316;
+  }
+
+  .nequi-box {
+    margin: 0.65rem 0 1rem;
+    padding: 0.9rem 1rem;
+    background-color: rgba(255, 252, 240, 0.72);
+    border: 2px dashed var(--spruce-teal);
+    border-radius: 5px;
+    text-align: center;
+  }
+
+  .nequi-badge {
+    display: block;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    color: var(--spruce-teal);
+    text-transform: uppercase;
+  }
+
+  .nequi-number-row {
+    margin-top: 0.45rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+
+  .nequi-number {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: clamp(1.25rem, 5vw, 1.5rem);
+    letter-spacing: 0.06em;
+    color: #192316;
+  }
+
+  .copy-btn {
+    padding: 0.32rem 0.68rem;
+    border: 1.5px solid #20311d;
+    border-radius: 4px;
+    background-color: #e6ead6;
+    color: #20311d;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .copy-btn:hover,
+  .copy-btn:focus-visible {
+    background-color: #20311d;
+    color: #f4f1e2;
+    outline: none;
+  }
+
+  .copy-btn.is-copied {
+    background-color: var(--spruce-teal);
+    border-color: var(--spruce-teal);
+    color: #f4f1e2;
+  }
+
+  .nequi-holder {
+    margin: 0.45rem 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: var(--forest-dark);
+  }
+
+  .nequi-qr {
+    display: block;
+    width: 180px;
+    height: auto;
+    margin: 0.75rem auto 0;
+    border-radius: 4px;
+    border: 1px solid rgba(40, 60, 36, 0.2);
+  }
+
+  .wa-confirm-btn {
+    display: block;
+    width: 100%;
+    padding: 0.78rem 1rem;
+    border: 2px solid #20311d;
+    border-radius: 4px;
+    background-color: #283c24;
+    color: #f4f1e2;
+    box-shadow: 4px 4px 0 rgba(214, 122, 42, 0.85);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.2rem;
+    letter-spacing: 0.04em;
+    text-align: center;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: transform 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+  }
+
+  .wa-confirm-btn:hover,
+  .wa-confirm-btn:focus-visible {
+    background-color: #1c2c19;
+    transform: translate(-1px, -1px);
+    box-shadow: 5px 5px 0 rgba(214, 122, 42, 0.95);
+    outline: none;
+  }
+
+  .modal-footnote {
+    margin: 0.7rem 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    line-height: 1.4;
+    text-align: center;
+    color: var(--forest-dark);
+    opacity: 0.85;
+  }
+
+  /* CTA principal centrado vertical y horizontalmente entre el hero y el lineup */
+  .hero-cta-wrap {
+    position: relative;
+    z-index: 11;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding-block: clamp(1.5rem, 3.2vw, 2.75rem) clamp(2rem, 4vw, 3.25rem);
+    padding-inline: 1rem;
+    pointer-events: auto;
+  }
+
+  .buy-ticket-btn--hero {
+    margin-top: 0;
+    padding: clamp(0.95rem, 1.5vw, 1.18rem) clamp(2.1rem, 3.8vw, 3rem);
+    border-width: 3px;
+    box-shadow: 6px 6px 0 #20311d;
+    gap: 0.2rem;
+  }
+
+  .buy-ticket-btn--hero:hover,
+  .buy-ticket-btn--hero:focus-visible {
+    box-shadow: 7px 7px 0 #20311d;
+  }
+
+  .buy-ticket-btn--hero .buy-btn-text {
+    font-size: clamp(1.55rem, 2.7vw, 2.15rem);
+    letter-spacing: 0.045em;
+  }
+
+  .buy-ticket-btn--hero .buy-btn-sub {
+    font-size: clamp(0.76rem, 1vw, 0.86rem);
+    letter-spacing: 0.1em;
+  }
+
+  .buy-ticket-btn--footer {
+    margin-top: 0.95rem;
+    padding: 0.56rem 1.15rem;
+  }
+
+  /* ==========================================================================
+     GOLPE DE ENERGÍA AL DAR PLAY (KICK-IN DE COLORES, RAYOS Y LUZ)
+     ========================================================================== */
+  .cumbre-landing.is-energy-drop {
+    animation: energyDropFlash 1.5s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  }
+
+  .cumbre-landing.is-energy-drop .sky-lightning {
+    animation: skyDropStrike 1.45s ease-out both;
+  }
+
+  .cumbre-landing.is-energy-drop .tower-crop {
+    animation: towerDropKick 0.9s cubic-bezier(0.16, 0.92, 0.26, 1) both;
+  }
+
+  .cumbre-landing.is-energy-drop .jaguar-crop {
+    animation: jaguarDropGlow 1.35s ease-out both;
+  }
+
+  .cumbre-landing.is-energy-drop .vol-orb {
+    animation: orbDropBurst 1.2s ease-out both;
+  }
+
+  @keyframes energyDropFlash {
+    0% {
+      filter: saturate(1) contrast(1) brightness(1) hue-rotate(0deg);
+    }
+    7% {
+      filter: saturate(2.35) contrast(1.28) brightness(1.22) hue-rotate(-32deg);
+    }
+    18% {
+      filter: saturate(2.05) contrast(1.2) brightness(1.14) hue-rotate(28deg);
+    }
+    32% {
+      filter: saturate(1.75) contrast(1.14) brightness(1.1) hue-rotate(-14deg);
+    }
+    48% {
+      filter: saturate(1.42) contrast(1.08) brightness(1.06) hue-rotate(8deg);
+    }
+    70% {
+      filter: saturate(1.18) contrast(1.03) brightness(1.02) hue-rotate(0deg);
+    }
+    100% {
+      filter: saturate(1) contrast(1) brightness(1) hue-rotate(0deg);
+    }
+  }
+
+  @keyframes skyDropStrike {
+    0% {
+      opacity: 0;
+    }
+    5% {
+      opacity: 1;
+    }
+    14% {
+      opacity: 0.22;
+    }
+    24% {
+      opacity: 1;
+    }
+    38% {
+      opacity: 0.35;
+    }
+    48% {
+      opacity: 0.85;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes towerDropKick {
+    0% {
+      transform: scale3d(1, 1, 1);
+    }
+    12% {
+      transform: scale3d(1.12, 1.12, 1);
+    }
+    28% {
+      transform: scale3d(0.96, 0.96, 1);
+    }
+    44% {
+      transform: scale3d(1.05, 1.05, 1);
+    }
+    100% {
+      transform: scale3d(1, 1, 1);
+    }
+  }
+
+  @keyframes jaguarDropGlow {
+    0% {
+      filter: drop-shadow(0 8px 14px rgba(27, 56, 44, 0.24));
+    }
+    12% {
+      filter:
+        drop-shadow(0 10px 22px rgba(27, 56, 44, 0.4))
+        drop-shadow(0 0 38px rgba(214, 122, 42, 0.95))
+        saturate(1.75)
+        brightness(1.16);
+    }
+    32% {
+      filter:
+        drop-shadow(0 8px 18px rgba(27, 56, 44, 0.32))
+        drop-shadow(0 0 26px rgba(143, 199, 176, 0.85))
+        saturate(1.35);
+    }
+    100% {
+      filter: drop-shadow(0 8px 14px rgba(27, 56, 44, 0.24));
+    }
+  }
+
+  @keyframes orbDropBurst {
+    0% {
+      transform: translate(-50%, -50%) scale(1);
+    }
+    12% {
+      transform: translate(-50%, -50%) scale(1.22);
+      box-shadow:
+        0 0 60px rgba(255, 252, 232, 1),
+        0 0 110px rgba(143, 199, 176, 0.95),
+        0 0 140px rgba(214, 122, 42, 0.75);
+    }
+    35% {
+      transform: translate(-50%, -50%) scale(1.08);
+    }
+    100% {
+      transform: translate(-50%, -50%) scale(1);
+    }
+  }
+
+  /* Selector de idioma ES | EN fijo arriba a la derecha */
+  .lang-switch {
+    position: fixed;
+    top: clamp(0.85rem, 2vw, 1.35rem);
+    right: clamp(0.85rem, 2vw, 1.45rem);
+    z-index: 65;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    padding: 0.28rem 0.45rem;
+    border: 1.5px solid rgba(230, 234, 214, 0.55);
+    border-radius: 999px;
+    background-color: rgba(24, 38, 22, 0.82);
+    backdrop-filter: blur(6px);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
+  }
+
+  .lang-btn {
+    border: 0;
+    background: transparent;
+    color: rgba(230, 234, 214, 0.72);
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    padding: 0.22rem 0.44rem;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color 0.16s ease, color 0.16s ease;
+  }
+
+  .lang-btn:hover,
+  .lang-btn:focus-visible {
+    color: #ffffff;
+    outline: none;
+  }
+
+  .lang-btn.is-active {
+    background-color: var(--burnt-orange);
+    color: #fffaf0;
+  }
+
+  .lang-sep {
+    color: rgba(230, 234, 214, 0.35);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+  }
+
+  /* Micro-invitación de audio bajo el CTA principal */
+  .hero-cta-wrap {
+    flex-direction: column;
+    gap: 0.72rem;
+  }
+
+  .hero-audio-invite {
+    border: 0;
+    background: transparent;
+    color: var(--forest-dark);
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-size: clamp(0.72rem, 1vw, 0.82rem);
+    letter-spacing: 0.05em;
+    padding: 0.2rem 0.4rem;
+    border-bottom: 1.5px dashed rgba(214, 122, 42, 0.75);
+    cursor: pointer;
+    opacity: 0.86;
+    transition: color 0.16s ease, opacity 0.16s ease, border-color 0.16s ease;
+  }
+
+  .hero-audio-invite:hover,
+  .hero-audio-invite:focus-visible {
+    color: var(--burnt-orange);
+    opacity: 1;
+    border-bottom-color: var(--burnt-orange);
+    outline: none;
+  }
+
+  /* Tarjetas clicables de artistas con bio/foto */
+  .artist-trigger {
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    transition: transform 0.18s ease;
+  }
+
+  .artist-trigger:hover,
+  .artist-trigger:focus-visible {
+    transform: translateY(-2px);
+    outline: none;
+  }
+
+  .artist-trigger:hover .artist-name,
+  .artist-trigger:focus-visible .artist-name {
+    color: #bf6417;
+  }
+
+  .artist-trigger:hover .artist-bio-badge,
+  .artist-trigger:focus-visible .artist-bio-badge {
+    background-color: var(--burnt-orange);
+    color: #fffaf0;
+  }
+
+  .artist-origin-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-bottom: 0.12rem;
+  }
+
+  .lineup-item.is-right .artist-origin-row {
+    flex-direction: row-reverse;
+  }
+
+  .artist-origin-row .artist-origin {
+    margin-bottom: 0;
+  }
+
+  .artist-bio-badge {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: clamp(0.62rem, 0.9vw, 0.74rem);
+    letter-spacing: 0.05em;
+    padding: 0.12rem 0.36rem;
+    border-radius: 3px;
+    background-color: rgba(40, 60, 36, 0.12);
+    border: 1px solid rgba(40, 60, 36, 0.35);
+    color: var(--forest-dark);
+    line-height: 1.1;
+    transition: background-color 0.16s ease, color 0.16s ease;
+  }
+
+  /* Modal de ficha / biografía de artista */
+  .artist-modal {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    width: min(94vw, 760px);
+    max-width: none;
+    overflow: visible;
+  }
+
+  .artist-modal::backdrop {
+    background: rgba(16, 28, 15, 0.76);
+    backdrop-filter: blur(5px);
+  }
+
+  .artist-modal-card {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(220px, 42%) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    max-height: min(86vh, 580px);
+    background-color: var(--paper-bg);
+    background-image: var(--fx-paper);
+    background-size: 512px 512px;
+    border: 2.5px solid #20311d;
+    border-radius: 6px;
+    box-shadow: 8px 8px 0 #20311d;
+    overflow: hidden;
+    overscroll-behavior: contain;
+    color: var(--forest-dark);
+  }
+
+  .artist-modal-close {
+    z-index: 3;
+    background-color: rgba(226, 223, 204, 0.85);
+  }
+
+  .artist-modal-media {
+    position: relative;
+    background-color: #162115;
+    overflow: hidden;
+    min-height: 240px;
+  }
+
+  .artist-modal-photo {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 16%;
+  }
+
+  .artist-modal-body {
+    min-height: 0;
+    padding: 1.5rem 1.55rem 1.35rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .artist-modal-origin {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 0.76rem;
+    letter-spacing: 0.08em;
+    color: var(--spruce-teal);
+  }
+
+  .artist-modal-name {
+    margin: 0.14rem 0 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(2rem, 5vw, 2.85rem);
+    line-height: 0.94;
+    letter-spacing: 0.025em;
+    color: var(--burnt-orange);
+    text-transform: uppercase;
+  }
+
+  .artist-modal-subtitle {
+    margin: 0.25rem 0 0;
+    font-family: var(--font-condensed);
+    font-weight: 400;
+    font-size: 1.15rem;
+    letter-spacing: 0.05em;
+    color: var(--forest-dark);
+    text-transform: uppercase;
+  }
+
+  .artist-modal-tags {
+    margin: 0.35rem 0 0.9rem;
+    padding-bottom: 0.65rem;
+    border-bottom: 1.5px solid rgba(214, 122, 42, 0.75);
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-size: 0.74rem;
+    letter-spacing: 0.05em;
+    color: var(--forest-dark);
+  }
+
+  .artist-modal-bio {
+    display: flex;
+    flex-direction: column;
+    gap: 0.72rem;
+  }
+
+  .artist-modal-bio :global(p) {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    line-height: 1.58;
+    color: #20311d;
+  }
+
+  @media (max-width: 679px) {
+    .artist-modal-card {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto auto;
+      max-height: 88vh;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .artist-modal-media {
+      aspect-ratio: 4 / 3;
+      min-height: 0;
+    }
+
+    .artist-modal-body {
+      overflow-y: visible;
+      padding: 1.15rem 1.15rem 1.35rem;
+    }
+  }
+
+  /* Contenedor flotante de audio (botón alto contraste + tooltip temporal) */
+  .audio-fab-wrap {
+    position: fixed;
+    right: clamp(0.9rem, 2.2vw, 1.5rem);
+    bottom: clamp(0.9rem, 2.2vw, 1.5rem);
+    z-index: 65;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.45rem;
+  }
+
+  .audio-tooltip {
+    padding: 0.32rem 0.68rem;
+    border-radius: 4px;
+    background-color: var(--burnt-orange);
+    color: #fffaf0;
+    border: 1.5px solid #20311d;
+    box-shadow: 2px 2px 0 #20311d;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 0.7rem;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateY(6px);
+    pointer-events: none;
+    transition: opacity 0.28s ease, transform 0.28s ease;
+  }
+
+  .audio-tooltip.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Botón flotante de audio ambiente (alto contraste verde oscuro + borde naranja) */
+  .audio-toggle {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.62rem 1.08rem;
+    border: 2px solid var(--burnt-orange);
+    border-radius: 999px;
+    background-color: #20311d;
+    color: #f4f1e2;
+    box-shadow: 3px 3px 0 rgba(214, 122, 42, 0.9);
+    cursor: pointer;
+    transition:
+      transform 0.16s ease,
+      box-shadow 0.16s ease,
+      background-color 0.2s ease,
+      color 0.2s ease;
+  }
+
+  /* Anillo sutil que llama la atención antes del primer play */
+  .audio-pulse-ring {
+    position: absolute;
+    inset: -5px;
+    border-radius: 999px;
+    border: 2px solid var(--burnt-orange);
+    opacity: 0;
+    pointer-events: none;
+    animation: audioInvitePulse 2.6s ease-out infinite;
+  }
+
+  .audio-toggle.has-interacted .audio-pulse-ring {
+    display: none;
+  }
+
+  .audio-play-icon {
+    display: block;
+    color: var(--burnt-orange);
+    flex-shrink: 0;
+  }
+
+  .audio-toggle.is-playing .audio-play-icon {
+    display: none;
+  }
+
+  .audio-toggle .eq-bars {
+    display: none;
+  }
+
+  .audio-toggle.is-playing .eq-bars {
+    display: inline-flex;
+  }
+
+  @keyframes audioInvitePulse {
+    0% {
+      opacity: 0.72;
+      transform: scale(0.96);
+    }
+    70%,
+    100% {
+      opacity: 0;
+      transform: scale(1.22);
+    }
+  }
+
+  .audio-toggle:hover,
+  .audio-toggle:focus-visible {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 #20311d;
+    outline: none;
+  }
+
+  .audio-toggle:active {
+    transform: translate(1px, 1px);
+    box-shadow: 2px 2px 0 #20311d;
+  }
+
+  .audio-toggle.is-playing {
+    background-color: #20311d;
+    color: #e6ead6;
+    box-shadow: 3px 3px 0 var(--burnt-orange);
+  }
+
+  .audio-label {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    line-height: 1;
+  }
+
+  .eq-bars {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2.5px;
+    height: 13px;
+  }
+
+  .eq-bars i {
+    display: block;
+    width: 3px;
+    height: 4px;
+    border-radius: 2px;
+    background-color: currentColor;
+    transition: background-color 0.2s ease;
+  }
+
+  .eq-bars i:nth-child(2) {
+    height: 8px;
+  }
+
+  .eq-bars i:nth-child(3) {
+    height: 6px;
+  }
+
+  .eq-bars i:nth-child(4) {
+    height: 10px;
+  }
+
+  .audio-toggle.is-playing .eq-bars i {
+    background-color: var(--burnt-orange);
+    animation: eqPulse 0.9s ease-in-out infinite alternate;
+  }
+
+  .audio-toggle.is-playing .eq-bars i:nth-child(1) {
+    animation-duration: 0.78s;
+  }
+  .audio-toggle.is-playing .eq-bars i:nth-child(2) {
+    animation-duration: 0.56s;
+    animation-delay: 0.14s;
+  }
+  .audio-toggle.is-playing .eq-bars i:nth-child(3) {
+    animation-duration: 0.88s;
+    animation-delay: 0.28s;
+  }
+  .audio-toggle.is-playing .eq-bars i:nth-child(4) {
+    animation-duration: 0.64s;
+    animation-delay: 0.08s;
+  }
+
+  @keyframes eqPulse {
+    0% {
+      height: 3px;
+    }
+    100% {
+      height: 13px;
+    }
+  }
+
   /* Pie final: INFO + WhatsApp */
   .footer-info-bar {
     margin-top: clamp(2rem, 3.8vw, 3rem);
@@ -2318,6 +3963,11 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
       margin-top: 0.25rem;
     }
 
+    .hero-cta-wrap {
+      margin-top: 0.2rem;
+      padding-bottom: 1.5rem;
+    }
+
     .hero-copy-layer {
       top: calc(var(--mtn-top) + var(--mtn-h) * 0.34);
     }
@@ -2368,8 +4018,14 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
     .bass-ripples span,
     .rain-sheet,
     .rain-ripples span,
-    .sky-lightning {
+    .sky-lightning,
+    .audio-pulse-ring,
+    .audio-toggle.is-playing .eq-bars i {
       animation: none !important;
+    }
+
+    .audio-pulse-ring {
+      display: none;
     }
 
     .rain-layer,

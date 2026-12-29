@@ -91,6 +91,13 @@ const { seo, theme, assets } = cumbreRetumbeVol4;
     -moz-osx-font-smoothing: grayscale;
   }
 
+  /* Bloquear scroll del fondo mientras haya un modal abierto */
+  html:has(dialog[open]),
+  body:has(dialog[open]) {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
   img,
   svg {
     max-width: 100%;
