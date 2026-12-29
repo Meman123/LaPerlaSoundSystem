@@ -3,6 +3,50 @@ import CumbreVol4 from '../components/eventos/CumbreVol4.astro';
 import { cumbreRetumbeVol4 } from '../data/eventos/cumbre-retumbe-vol4';
 
 const { seo, theme, assets } = cumbreRetumbeVol4;
+
+// Datos estructurados schema.org (MusicEvent) para resultados enriquecidos en Google.
+// Tip: define `site` en astro.config.mjs con tu dominio para incluir la imagen absoluta.
+const { logistics, payment, lineup, title } = cumbreRetumbeVol4;
+const absoluteImage = Astro.site ? new URL(seo.ogImage, Astro.site).href : undefined;
+const jsonLd = logistics
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'MusicEvent',
+      name: `Cumbre Retumbe ${title.orbLabel}`,
+      description: seo.description,
+      startDate: logistics.startISO,
+      endDate: logistics.endISO,
+      eventStatus: 'https://schema.org/EventScheduled',
+      eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+      ...(absoluteImage ? { image: [absoluteImage] } : {}),
+      location: {
+        '@type': 'Place',
+        name: logistics.venueName,
+        address: {
+          '@type': 'PostalAddress',
+          addressLocality: logistics.locality,
+          addressRegion: logistics.region,
+          addressCountry: logistics.countryCode,
+        },
+      },
+      organizer: { '@type': 'Organization', name: 'Altibajo' },
+      performer: lineup.artists.map((artist) => ({
+        '@type': 'PerformingGroup',
+        name: artist.name,
+      })),
+      ...(payment
+        ? {
+            offers: {
+              '@type': 'Offer',
+              name: payment.activeStageName,
+              price: payment.activeStagePrice,
+              priceCurrency: 'COP',
+              availability: 'https://schema.org/InStock',
+            },
+          }
+        : {}),
+    }
+  : null;
 ---
 
 <!doctype html>
@@ -22,6 +66,10 @@ const { seo, theme, assets } = cumbreRetumbeVol4;
     <meta property="og:title" content={seo.title} />
     <meta property="og:description" content={seo.description} />
     <meta property="og:image" content={seo.ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={seo.title} />
+    <meta name="twitter:description" content={seo.description} />
+    {jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" />

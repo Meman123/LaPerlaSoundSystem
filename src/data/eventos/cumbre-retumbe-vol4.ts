@@ -44,6 +44,17 @@ export interface AudioConfig {
   volume?: number;
 }
 
+export interface EventLogistics {
+  /** Fecha/hora ISO con zona horaria (Colombia UTC-5) */
+  startISO: string;
+  endISO: string;
+  venueName: string;
+  locality: string;
+  region: string;
+  countryCode: string;
+  mapsUrl: string;
+}
+
 export interface BrandPlaceholder {
   prefix?: string;
   brandMain: string;
@@ -133,6 +144,7 @@ export interface EventoSoundSystemData {
   };
   payment?: PaymentConfig;
   audio?: AudioConfig;
+  logistics?: EventLogistics;
 }
 
 export const cumbreRetumbeVol4: EventoSoundSystemData = {
@@ -334,6 +346,16 @@ export const cumbreRetumbeVol4: EventoSoundSystemData = {
     accountDisplay: '310 304 7953',
     accountHolder: 'David Sanchez',
     whatsappUrl: 'https://wa.me/573103047953',
+  },
+  logistics: {
+    startISO: '2027-01-16T20:00:00-05:00',
+    endISO: '2027-01-17T04:00:00-05:00',
+    venueName: 'Sede Campestre Coomdexgan',
+    locality: 'Duitama',
+    region: 'Boyacá',
+    countryCode: 'CO',
+    mapsUrl:
+      'https://www.google.com/maps/search/?api=1&query=Sede+Campestre+Coomdexgan+Duitama+Boyac%C3%A1',
   },
   audio: {
     src: '/assets/cumbre-vol4/audio-fondo.mp3',

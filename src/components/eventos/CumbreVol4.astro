@@ -343,6 +343,27 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
       {
         evento.payment && (
           <div class="hero-cta-wrap">
+            {evento.logistics && (
+              <div
+                class="countdown"
+                data-countdown
+                data-start={evento.logistics.startISO}
+                data-end={evento.logistics.endISO}
+                role="timer"
+                aria-live="off"
+              >
+                <span class="countdown-label" data-i18n="countdownLabel">FALTA PARA EL RETUMBE</span>
+                <div class="countdown-digits">
+                  <span class="cd-unit"><b data-cd="d">--</b><small data-i18n="cdDays">DÍAS</small></span>
+                  <i class="cd-sep" aria-hidden="true">:</i>
+                  <span class="cd-unit"><b data-cd="h">--</b><small data-i18n="cdHours">HRS</small></span>
+                  <i class="cd-sep" aria-hidden="true">:</i>
+                  <span class="cd-unit"><b data-cd="m">--</b><small data-i18n="cdMinutes">MIN</small></span>
+                  <i class="cd-sep" aria-hidden="true">:</i>
+                  <span class="cd-unit"><b data-cd="s">--</b><small data-i18n="cdSeconds">SEG</small></span>
+                </div>
+              </div>
+            )}
             <button
               type="button"
               class="buy-ticket-btn buy-ticket-btn--hero"
@@ -455,6 +476,33 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
               ))
             }
           </p>
+          {
+            evento.logistics && (
+              <div class="venue-actions">
+                <a
+                  class="venue-link"
+                  href={evento.logistics.mapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span data-i18n="directions">CÓMO LLEGAR ↗</span>
+                </a>
+                <button
+                  type="button"
+                  class="venue-link"
+                  data-add-calendar
+                  data-uid={evento.slug}
+                  data-start={evento.logistics.startISO}
+                  data-end={evento.logistics.endISO}
+                  data-title={`${evento.title.fullText} ${evento.title.orbLabel} · La Perla Soundsystem`}
+                  data-location={`${evento.logistics.venueName}, ${evento.logistics.locality}, ${evento.logistics.region}`}
+                  data-desc={evento.seo.description}
+                >
+                  <span data-i18n="addCalendar">+ AGREGAR AL CALENDARIO</span>
+                </button>
+              </div>
+            )
+          }
         </div>
 
         <!-- Columna Central: AMPLIFICA: La PERLA SOUNDSYSTEM -->
@@ -693,6 +741,20 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
           <span class="audio-tooltip" id="audio-tooltip" data-i18n="audioTooltip" aria-hidden="true">
             ¡Activa el sonido!
           </span>
+          <!-- Air horn sintetizado (Web Audio, 0 KB): aparece solo mientras suena la música -->
+          <button type="button" id="airhorn-btn" class="airhorn-btn">
+            <svg class="airhorn-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+              <path d="M2 9.5h3.2L15 4v16l-9.8-5.5H2z" fill="currentColor" />
+              <path
+                d="M18 8.5c1.2 1 1.2 6 0 7M20.6 6c2.4 2.2 2.4 9.8 0 12"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+              />
+            </svg>
+            <span data-i18n="airhorn">¡BOCINA!</span>
+          </button>
           <button
             type="button"
             id="audio-toggle"
@@ -1077,6 +1139,16 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
       modalFootnote:
         'Adjunta el pantallazo de la transferencia y tu nombre completo para registrarte en lista.',
       audioTooltip: '¡Activa el sonido!',
+      countdownLabel: 'FALTA PARA EL RETUMBE',
+      countdownLive: '¡ESTAMOS SONANDO! · 8PM - 4AM',
+      countdownDone: 'GRACIAS POR RETUMBAR · NOS VEMOS EN EL VOL. 5',
+      cdDays: 'DÍAS',
+      cdHours: 'HRS',
+      cdMinutes: 'MIN',
+      cdSeconds: 'SEG',
+      directions: 'CÓMO LLEGAR ↗',
+      addCalendar: '+ AGREGAR AL CALENDARIO',
+      airhorn: '¡BOCINA!',
     },
     en: {
       presents: 'PRESENTS:',
@@ -1111,6 +1183,16 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
       modalFootnote:
         'Attach your transfer screenshot and full name so we can add you to the guest list.',
       audioTooltip: 'Turn on sound!',
+      countdownLabel: 'COUNTDOWN TO THE RUMBLE',
+      countdownLive: "WE'RE LIVE! · 8PM - 4AM",
+      countdownDone: 'THANKS FOR RUMBLING · SEE YOU AT VOL. 5',
+      cdDays: 'DAYS',
+      cdHours: 'HRS',
+      cdMinutes: 'MIN',
+      cdSeconds: 'SEC',
+      directions: 'GET DIRECTIONS ↗',
+      addCalendar: '+ ADD TO CALENDAR',
+      airhorn: 'AIR HORN!',
     },
   };
 
@@ -1253,6 +1335,205 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
 
   initI18n();
   initArtistModal();
+
+  // Cuenta regresiva en vivo (solo actualiza textContent 1 vez por segundo; costo ~0)
+  const initCountdown = () => {
+    const root = document.querySelector<HTMLElement>('[data-countdown]');
+    if (!root) return;
+    const start = new Date(root.dataset.start || '').getTime();
+    const end = new Date(root.dataset.end || '').getTime();
+    if (Number.isNaN(start) || Number.isNaN(end)) return;
+
+    const labelEl = root.querySelector<HTMLElement>('.countdown-label');
+    const cell = (k: string) => root.querySelector<HTMLElement>(`[data-cd="${k}"]`);
+    const cells = { d: cell('d'), h: cell('h'), m: cell('m'), s: cell('s') };
+    const pad = (n: number) => String(n).padStart(2, '0');
+    let timer: number | undefined;
+
+    const setState = (key: string, cls: '' | 'is-live' | 'is-done') => {
+      root.classList.toggle('is-live', cls === 'is-live');
+      root.classList.toggle('is-done', cls === 'is-done');
+      if (labelEl && labelEl.dataset.i18n !== key) {
+        labelEl.dataset.i18n = key;
+        const lang = (window as Window & { __cumbreLang?: 'es' | 'en' }).__cumbreLang || 'es';
+        labelEl.textContent = I18N[lang][key] || labelEl.textContent;
+      }
+    };
+
+    const tick = () => {
+      const now = Date.now();
+      if (now >= end) {
+        setState('countdownDone', 'is-done');
+        window.clearInterval(timer);
+        return;
+      }
+      if (now >= start) {
+        setState('countdownLive', 'is-live');
+        return;
+      }
+      setState('countdownLabel', '');
+      let diff = Math.floor((start - now) / 1000);
+      const d = Math.floor(diff / 86400);
+      diff -= d * 86400;
+      const h = Math.floor(diff / 3600);
+      diff -= h * 3600;
+      const m = Math.floor(diff / 60);
+      const s = diff - m * 60;
+      if (cells.d) cells.d.textContent = pad(d);
+      if (cells.h) cells.h.textContent = pad(h);
+      if (cells.m) cells.m.textContent = pad(m);
+      if (cells.s) cells.s.textContent = pad(s);
+    };
+
+    tick();
+    timer = window.setInterval(tick, 1000);
+  };
+
+  // Descarga de evento .ics (iOS, Android, Google/Outlook) con alarma 3h antes
+  const initCalendar = () => {
+    const btn = document.querySelector<HTMLButtonElement>('[data-add-calendar]');
+    if (!btn) return;
+
+    btn.addEventListener('click', () => {
+      const start = new Date(btn.dataset.start || '');
+      const end = new Date(btn.dataset.end || '');
+      if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return;
+
+      const fmt = (d: Date) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+      const esc = (s: string) =>
+        s.replace(/\\/g, '\\\\').replace(/([,;])/g, '\\$1').replace(/\n/g, '\\n');
+      const title = btn.dataset.title || 'Cumbre Retumbe';
+      const uid = btn.dataset.uid || 'cumbre-retumbe';
+      const desc = `${btn.dataset.desc || ''}\n${window.location.origin}`;
+
+      const ics = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//La Perla Soundsystem//Cumbre Retumbe//ES',
+        'CALSCALE:GREGORIAN',
+        'METHOD:PUBLISH',
+        'BEGIN:VEVENT',
+        `UID:${uid}@laperlasoundsystem`,
+        `DTSTAMP:${fmt(new Date())}`,
+        `DTSTART:${fmt(start)}`,
+        `DTEND:${fmt(end)}`,
+        `SUMMARY:${esc(title)}`,
+        `LOCATION:${esc(btn.dataset.location || '')}`,
+        `DESCRIPTION:${esc(desc)}`,
+        'BEGIN:VALARM',
+        'TRIGGER:-PT3H',
+        'ACTION:DISPLAY',
+        `DESCRIPTION:${esc(title)}`,
+        'END:VALARM',
+        'END:VEVENT',
+        'END:VCALENDAR',
+      ].join('\r\n');
+
+      const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${uid}.ics`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 2000);
+    });
+  };
+
+  // Air horn clásico de sound system, sintetizado en vivo con Web Audio (sin archivos)
+  const initAirhorn = () => {
+    const btn = document.getElementById('airhorn-btn') as HTMLButtonElement | null;
+    const wrap = document.querySelector<HTMLElement>('.audio-fab-wrap');
+    const audio = document.getElementById('bg-audio') as HTMLAudioElement | null;
+    const landing = document.querySelector<HTMLElement>('.cumbre-landing');
+    if (!btn || !wrap || !audio || !landing) return;
+
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    audio.addEventListener('play', () => wrap.classList.add('is-live'));
+    audio.addEventListener('pause', () => wrap.classList.remove('is-live'));
+
+    let ctx: AudioContext | null = null;
+    let lastBlast = 0;
+    let fxTimer: number | undefined;
+
+    const synthHorn = () => {
+      const Ctx =
+        window.AudioContext ||
+        (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!Ctx) return;
+      if (!ctx) ctx = new Ctx();
+      if (ctx.state === 'suspended') void ctx.resume();
+
+      const t0 = ctx.currentTime + 0.02;
+      const lowpass = ctx.createBiquadFilter();
+      lowpass.type = 'lowpass';
+      lowpass.frequency.value = 2600;
+      lowpass.Q.value = 0.8;
+      const out = ctx.createGain();
+      out.gain.value = 0.085;
+      const comp = ctx.createDynamicsCompressor();
+      lowpass.connect(out);
+      out.connect(comp);
+      comp.connect(ctx.destination);
+
+      // Patrón clásico: tres golpes cortos + uno largo ("pa-pa-pa-paaaa")
+      const pattern: Array<[number, number]> = [
+        [0, 0.11],
+        [0.15, 0.11],
+        [0.3, 0.11],
+        [0.45, 0.62],
+      ];
+      const chord = [392, 494, 587];
+
+      for (const [offset, dur] of pattern) {
+        const start = t0 + offset;
+        const stop = start + dur;
+        const env = ctx.createGain();
+        env.gain.setValueAtTime(0.0001, start);
+        env.gain.exponentialRampToValueAtTime(1, start + 0.012);
+        env.gain.setValueAtTime(1, stop - 0.04);
+        env.gain.exponentialRampToValueAtTime(0.0001, stop);
+        env.connect(lowpass);
+
+        for (const freq of chord) {
+          for (const detune of [-8, 8]) {
+            const osc = ctx.createOscillator();
+            osc.type = 'sawtooth';
+            osc.detune.value = detune;
+            osc.frequency.setValueAtTime(freq * 0.86, start);
+            osc.frequency.exponentialRampToValueAtTime(freq, start + 0.05);
+            osc.connect(env);
+            osc.start(start);
+            osc.stop(stop + 0.02);
+          }
+        }
+      }
+    };
+
+    btn.addEventListener('click', () => {
+      const now = performance.now();
+      if (now - lastBlast < 520) return;
+      lastBlast = now;
+
+      synthHorn();
+
+      if (reduceMotion) return;
+      landing.classList.remove('is-horn');
+      btn.classList.remove('is-blasting');
+      void landing.offsetWidth;
+      landing.classList.add('is-horn');
+      btn.classList.add('is-blasting');
+      window.clearTimeout(fxTimer);
+      fxTimer = window.setTimeout(() => {
+        landing.classList.remove('is-horn');
+        btn.classList.remove('is-blasting');
+      }, 1150);
+    });
+  };
+
+  initCountdown();
+  initCalendar();
+  initAirhorn();
 </script>
 
 <style>
@@ -4140,6 +4421,229 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
     }
   }
 
+  /* ==========================================================================
+     CUENTA REGRESIVA (DISPLAY TIPO RACK DE SOUND SYSTEM)
+     ========================================================================== */
+  .countdown {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    margin-bottom: 0.3rem;
+  }
+
+  .countdown-label {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: clamp(0.66rem, 0.95vw, 0.76rem);
+    letter-spacing: 0.14em;
+    color: var(--spruce-teal);
+    text-transform: uppercase;
+    text-align: center;
+  }
+
+  .countdown-digits {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: clamp(0.3rem, 1vw, 0.55rem);
+    padding: 0.5rem clamp(0.8rem, 2vw, 1.2rem) 0.42rem;
+    background-color: #20311d;
+    border: 2px solid #20311d;
+    border-radius: 5px;
+    box-shadow:
+      4px 4px 0 var(--burnt-orange),
+      inset 0 0 0 1px rgba(214, 122, 42, 0.32);
+  }
+
+  .cd-unit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 2.3ch;
+  }
+
+  .cd-unit b {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.5rem, 3vw, 2.1rem);
+    line-height: 1;
+    letter-spacing: 0.03em;
+    color: #f4f1e2;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cd-unit small {
+    margin-top: 0.2rem;
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-size: 0.56rem;
+    letter-spacing: 0.12em;
+    color: var(--burnt-orange);
+  }
+
+  .cd-sep {
+    font-style: normal;
+    font-family: var(--font-display);
+    font-size: clamp(1.3rem, 2.6vw, 1.8rem);
+    line-height: 1;
+    color: var(--burnt-orange);
+    animation: cdBlink 1s steps(1, end) infinite;
+  }
+
+  .countdown.is-live .countdown-digits,
+  .countdown.is-done .countdown-digits {
+    display: none;
+  }
+
+  .countdown.is-live .countdown-label,
+  .countdown.is-done .countdown-label {
+    padding: 0.45rem 0.95rem;
+    border-radius: 4px;
+    background-color: #20311d;
+    color: #f4f1e2;
+    box-shadow: 3px 3px 0 var(--burnt-orange);
+    font-size: clamp(0.72rem, 1.1vw, 0.84rem);
+  }
+
+  @keyframes cdBlink {
+    0% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.25;
+    }
+  }
+
+  /* Acciones del lugar: mapa + calendario */
+  .venue-actions {
+    margin-top: 0.8rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.48rem;
+  }
+
+  .venue-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.36rem 0.85rem;
+    border: 1.5px solid #20311d;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--forest-dark);
+    box-shadow: 2px 2px 0 var(--burnt-orange);
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-decoration: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      transform 0.16s ease,
+      background-color 0.16s ease,
+      color 0.16s ease;
+  }
+
+  .venue-link:hover,
+  .venue-link:focus-visible {
+    background-color: #20311d;
+    color: #f4f1e2;
+    transform: translate(-1px, -1px);
+    outline: none;
+  }
+
+  .venue-link:active {
+    transform: translate(1px, 1px);
+  }
+
+  /* Air horn (¡BOCINA!) flotante sobre el botón de audio */
+  .airhorn-btn {
+    display: none;
+    align-items: center;
+    gap: 0.42rem;
+    padding: 0.5rem 0.95rem;
+    border: 2px solid #20311d;
+    border-radius: 999px;
+    background-color: var(--burnt-orange);
+    color: #fffaf0;
+    box-shadow: 3px 3px 0 #20311d;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1rem;
+    line-height: 1;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      transform 0.14s ease,
+      box-shadow 0.14s ease;
+  }
+
+  .audio-fab-wrap.is-live .airhorn-btn {
+    display: inline-flex;
+    animation: hornAppear 0.38s cubic-bezier(0.2, 0.9, 0.3, 1.35) both;
+  }
+
+  .audio-fab-wrap.is-live .airhorn-btn.is-blasting {
+    animation: hornShake 0.55s linear both;
+  }
+
+  .airhorn-btn:hover,
+  .airhorn-btn:focus-visible {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 #20311d;
+    outline: none;
+  }
+
+  .airhorn-btn:active {
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0 #20311d;
+  }
+
+  .airhorn-icon {
+    display: block;
+    flex-shrink: 0;
+  }
+
+  .cumbre-landing.is-horn .tower-crop {
+    animation: towerDropKick 0.6s cubic-bezier(0.16, 0.92, 0.26, 1) both;
+  }
+
+  .cumbre-landing.is-horn .vol-orb {
+    animation: orbDropBurst 0.7s ease-out both;
+  }
+
+  @keyframes hornAppear {
+    0% {
+      opacity: 0;
+      transform: translate3d(0, 10px, 0) scale(0.8);
+    }
+    100% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+  }
+
+  @keyframes hornShake {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0) rotate(0deg);
+    }
+    15% {
+      transform: translate3d(-2px, 0, 0) rotate(-6deg) scale(1.08);
+    }
+    30% {
+      transform: translate3d(2px, 0, 0) rotate(5deg) scale(1.06);
+    }
+    45% {
+      transform: translate3d(-2px, 0, 0) rotate(-4deg) scale(1.08);
+    }
+    65% {
+      transform: translate3d(1px, 0, 0) rotate(3deg) scale(1.04);
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .tower-svg-speakers,
     .smoke-plume,
@@ -4152,6 +4656,11 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
     .sky-lightning,
     .audio-pulse-ring,
     .bio-dot,
+    .cd-sep,
+    .cumbre-landing.is-horn .tower-crop,
+    .cumbre-landing.is-horn .vol-orb,
+    .audio-fab-wrap.is-live .airhorn-btn,
+    .audio-fab-wrap.is-live .airhorn-btn.is-blasting,
     .artist-trigger:hover .artist-name,
     .artist-trigger:hover .artist-rule,
     .audio-toggle.is-playing .eq-bars i {
