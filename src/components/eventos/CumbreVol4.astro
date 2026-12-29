@@ -30,10 +30,8 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
   <!-- Viñeta sutil de cartel serigrafiado sobre papel crema -->
   <div class="paper-vignette" aria-hidden="true"></div>
 
-  <!-- Overlays GPU-only para el golpe de energía (opacity + transform, cero filter en la página completa) -->
-  <div class="energy-flash-layer energy-flash-hue" aria-hidden="true"></div>
-  <div class="energy-flash-layer energy-flash-warm" aria-hidden="true"></div>
-  <div class="energy-flash-layer energy-flash-cool" aria-hidden="true"></div>
+  <!-- Capa viewport-only (100vw x 100lvh) para recuperar el golpe de color original sin filtrar los 4200px del documento -->
+  <div class="energy-backdrop-fx" aria-hidden="true"></div>
 
   <!-- Textura de papel (manchas, fibras y motas) que se desplaza con la página sobre el fondo beige -->
   <div class="paper-texture" aria-hidden="true"></div>
@@ -3033,80 +3031,25 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
   }
 
   /* ==========================================================================
-     GOLPE DE ENERGÍA AL DAR PLAY (100% GPU COMPOSITOR: OPACITY + TRANSFORM)
-     Sin filter en el contenedor raíz para evitar lag o crashes en móvil.
+     GOLPE DE ENERGÍA AL DAR PLAY (ORIGINAL RECUPERADO VÍA BACKDROP-FILTER 100VH)
+     Filtra únicamente el viewport visible durante 1.55s (display: none en reposo),
+     evitando crear una textura gigante de 4200px que crashee GPUs móviles.
      ========================================================================== */
-  .energy-flash-layer {
+  .energy-backdrop-fx {
+    display: none;
     position: fixed;
     inset: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100lvh;
     pointer-events: none;
-    z-index: 62;
-    opacity: 0;
-    transform: translate3d(0, 0, 0) scale(1);
-    mix-blend-mode: screen;
-    will-change: opacity, transform;
+    z-index: 58;
+    background-color: rgba(255, 255, 255, 0.003);
   }
 
-  .energy-flash-hue {
-    background: linear-gradient(
-      135deg,
-      #ff3d7f 0%,
-      #ffb020 35%,
-      #00e5a0 68%,
-      #4a6cff 100%
-    );
-    mix-blend-mode: hue;
-  }
-
-  .energy-flash-warm {
-    background:
-      radial-gradient(ellipse 85% 75% at 50% 42%, rgba(255, 166, 48, 0.88) 0%, rgba(214, 122, 42, 0.58) 42%, rgba(255, 78, 118, 0.28) 76%, transparent 100%),
-      linear-gradient(135deg, rgba(255, 122, 26, 0.35) 0%, rgba(255, 224, 130, 0.42) 52%, rgba(226, 68, 128, 0.32) 100%);
-  }
-
-  .energy-flash-cool {
-    background:
-      radial-gradient(ellipse 80% 70% at 50% 48%, rgba(168, 255, 220, 0.85) 0%, rgba(72, 224, 184, 0.5) 45%, rgba(46, 152, 255, 0.28) 78%, transparent 100%),
-      linear-gradient(225deg, rgba(84, 240, 196, 0.36) 0%, rgba(178, 255, 220, 0.28) 50%, rgba(84, 146, 255, 0.34) 100%);
-  }
-
-  .cumbre-landing.is-energy-drop .energy-flash-hue {
-    animation: energyHueBurst 1.45s cubic-bezier(0.18, 0.9, 0.32, 1) both;
-  }
-
-  .cumbre-landing.is-energy-drop .energy-flash-warm {
-    animation: energyWarmBurst 1.45s cubic-bezier(0.18, 0.9, 0.32, 1) both;
-  }
-
-  .cumbre-landing.is-energy-drop .energy-flash-cool {
-    animation: energyCoolBurst 1.5s cubic-bezier(0.18, 0.9, 0.32, 1) both;
-  }
-
-  @keyframes energyHueBurst {
-    0% {
-      opacity: 0;
-      transform: translate3d(0, 0, 0) scale(1);
-    }
-    8% {
-      opacity: 0.95;
-      transform: translate3d(0, 0, 0) scale(1.04);
-    }
-    24% {
-      opacity: 0.45;
-      transform: translate3d(0, 0, 0) scale(1.02);
-    }
-    40% {
-      opacity: 0.82;
-      transform: translate3d(0, 0, 0) scale(1.04);
-    }
-    68% {
-      opacity: 0.24;
-      transform: translate3d(0, 0, 0) scale(1.01);
-    }
-    100% {
-      opacity: 0;
-      transform: translate3d(0, 0, 0) scale(1);
-    }
+  .cumbre-landing.is-energy-drop .energy-backdrop-fx {
+    display: block;
+    animation: energyBackdropDrop 1.55s cubic-bezier(0.2, 0.9, 0.3, 1) both;
   }
 
   .cumbre-landing.is-energy-drop .sky-lightning {
@@ -3125,54 +3068,34 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
     animation: orbDropBurst 1.2s ease-out both;
   }
 
-  @keyframes energyWarmBurst {
+  @keyframes energyBackdropDrop {
     0% {
-      opacity: 0;
-      transform: translate3d(0, 0, 0) scale(1);
+      -webkit-backdrop-filter: saturate(1) contrast(1) brightness(1) hue-rotate(0deg);
+      backdrop-filter: saturate(1) contrast(1) brightness(1) hue-rotate(0deg);
     }
     7% {
-      opacity: 0.92;
-      transform: translate3d(0, 0, 0) scale(1.06);
+      -webkit-backdrop-filter: saturate(2.45) contrast(1.3) brightness(1.22) hue-rotate(-34deg);
+      backdrop-filter: saturate(2.45) contrast(1.3) brightness(1.22) hue-rotate(-34deg);
     }
     18% {
-      opacity: 0.14;
-      transform: translate3d(0, 0, 0) scale(1.02);
+      -webkit-backdrop-filter: saturate(2.15) contrast(1.22) brightness(1.15) hue-rotate(30deg);
+      backdrop-filter: saturate(2.15) contrast(1.22) brightness(1.15) hue-rotate(30deg);
     }
-    34% {
-      opacity: 0.72;
-      transform: translate3d(0, 0, 0) scale(1.05);
+    32% {
+      -webkit-backdrop-filter: saturate(1.8) contrast(1.15) brightness(1.1) hue-rotate(-16deg);
+      backdrop-filter: saturate(1.8) contrast(1.15) brightness(1.1) hue-rotate(-16deg);
     }
-    62% {
-      opacity: 0.22;
-      transform: translate3d(0, 0, 0) scale(1.01);
+    48% {
+      -webkit-backdrop-filter: saturate(1.45) contrast(1.08) brightness(1.06) hue-rotate(10deg);
+      backdrop-filter: saturate(1.45) contrast(1.08) brightness(1.06) hue-rotate(10deg);
     }
-    100% {
-      opacity: 0;
-      transform: translate3d(0, 0, 0) scale(1);
-    }
-  }
-
-  @keyframes energyCoolBurst {
-    0%,
-    10% {
-      opacity: 0;
-      transform: translate3d(0, 0, 0) scale(1);
-    }
-    20% {
-      opacity: 0.88;
-      transform: translate3d(0, 0, 0) scale(1.07);
-    }
-    36% {
-      opacity: 0.18;
-      transform: translate3d(0, 0, 0) scale(1.02);
-    }
-    50% {
-      opacity: 0.56;
-      transform: translate3d(0, 0, 0) scale(1.04);
+    70% {
+      -webkit-backdrop-filter: saturate(1.18) contrast(1.03) brightness(1.02) hue-rotate(0deg);
+      backdrop-filter: saturate(1.18) contrast(1.03) brightness(1.02) hue-rotate(0deg);
     }
     100% {
-      opacity: 0;
-      transform: translate3d(0, 0, 0) scale(1);
+      -webkit-backdrop-filter: saturate(1) contrast(1) brightness(1) hue-rotate(0deg);
+      backdrop-filter: saturate(1) contrast(1) brightness(1) hue-rotate(0deg);
     }
   }
 
@@ -4112,8 +4035,9 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
     .rain-layer,
     .rain-ripples,
     .bass-ripples,
-    .sky-lightning {
-      display: none;
+    .sky-lightning,
+    .energy-backdrop-fx {
+      display: none !important;
     }
 
     .plume-4 {
