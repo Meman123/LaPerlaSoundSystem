@@ -406,8 +406,8 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
                 src={evento.footer.amplifier.svgAsset}
                 alt={`${evento.footer.amplifier.brandAccent ?? ''} ${evento.footer.amplifier.brandMain} ${evento.footer.amplifier.brandSub ?? ''}`.trim()}
                 class="amplifier-svg"
-                width="3000"
-                height="3000"
+                width="634"
+                height="417"
               />
             ) : (
               <div class="la-perla-stamp" aria-label="La Perla Soundsystem">
@@ -1824,9 +1824,7 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
     display: block;
     width: clamp(175px, 19vw, 245px);
     height: auto;
-    aspect-ratio: 1 / 0.65;
-    object-fit: cover;
-    object-position: 50% 48.5%;
+    object-fit: contain;
     opacity: 0.93;
     user-select: none;
   }

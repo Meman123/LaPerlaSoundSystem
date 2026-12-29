@@ -239,7 +239,7 @@ export const cumbreRetumbeVol4: EventoSoundSystemData = {
       brandAccent: 'La',
       brandMain: 'PERLA',
       brandSub: 'SOUNDSYSTEM',
-      svgAsset: '/assets/cumbre-vol4/logo-la-perla.PNG',
+      svgAsset: '/assets/cumbre-vol4/logo-la-perla.svg',
     },
     tickets: [
       {
