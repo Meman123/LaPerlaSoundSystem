@@ -46,6 +46,10 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
   <!-- Viñeta sutil de cartel serigrafiado sobre papel crema -->
   <div class="paper-vignette" aria-hidden="true"></div>
 
+  <!-- Overlays GPU-only para el golpe de energía (opacity + transform, cero filter en la página completa) -->
+  <div class="energy-flash-layer energy-flash-warm" aria-hidden="true"></div>
+  <div class="energy-flash-layer energy-flash-cool" aria-hidden="true"></div>
+
   <!-- Textura de papel (manchas, fibras y motas) que se desplaza con la página sobre el fondo beige -->
   <div class="paper-texture" aria-hidden="true"></div>
 
@@ -3041,10 +3045,38 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
   }
 
   /* ==========================================================================
-     GOLPE DE ENERGÍA AL DAR PLAY (KICK-IN DE COLORES, RAYOS Y LUZ)
+     GOLPE DE ENERGÍA AL DAR PLAY (100% GPU COMPOSITOR: OPACITY + TRANSFORM)
+     Sin filter en el contenedor raíz para evitar lag o crashes en móvil.
      ========================================================================== */
-  .cumbre-landing.is-energy-drop {
-    animation: energyDropFlash 1.5s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  .energy-flash-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 62;
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(1);
+    mix-blend-mode: screen;
+    will-change: opacity, transform;
+  }
+
+  .energy-flash-warm {
+    background:
+      radial-gradient(ellipse 85% 75% at 50% 42%, rgba(255, 166, 48, 0.88) 0%, rgba(214, 122, 42, 0.58) 42%, rgba(255, 78, 118, 0.28) 76%, transparent 100%),
+      linear-gradient(135deg, rgba(255, 122, 26, 0.35) 0%, rgba(255, 224, 130, 0.42) 52%, rgba(226, 68, 128, 0.32) 100%);
+  }
+
+  .energy-flash-cool {
+    background:
+      radial-gradient(ellipse 80% 70% at 50% 48%, rgba(168, 255, 220, 0.85) 0%, rgba(72, 224, 184, 0.5) 45%, rgba(46, 152, 255, 0.28) 78%, transparent 100%),
+      linear-gradient(225deg, rgba(84, 240, 196, 0.36) 0%, rgba(178, 255, 220, 0.28) 50%, rgba(84, 146, 255, 0.34) 100%);
+  }
+
+  .cumbre-landing.is-energy-drop .energy-flash-warm {
+    animation: energyWarmBurst 1.45s cubic-bezier(0.18, 0.9, 0.32, 1) both;
+  }
+
+  .cumbre-landing.is-energy-drop .energy-flash-cool {
+    animation: energyCoolBurst 1.5s cubic-bezier(0.18, 0.9, 0.32, 1) both;
   }
 
   .cumbre-landing.is-energy-drop .sky-lightning {
@@ -3056,34 +3088,61 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
   }
 
   .cumbre-landing.is-energy-drop .jaguar-crop {
-    animation: jaguarDropGlow 1.35s ease-out both;
+    animation: jaguarDropKick 0.95s cubic-bezier(0.16, 0.92, 0.26, 1) both;
   }
 
   .cumbre-landing.is-energy-drop .vol-orb {
     animation: orbDropBurst 1.2s ease-out both;
   }
 
-  @keyframes energyDropFlash {
+  @keyframes energyWarmBurst {
     0% {
-      filter: saturate(1) contrast(1) brightness(1) hue-rotate(0deg);
+      opacity: 0;
+      transform: translate3d(0, 0, 0) scale(1);
     }
     7% {
-      filter: saturate(2.35) contrast(1.28) brightness(1.22) hue-rotate(-32deg);
+      opacity: 0.92;
+      transform: translate3d(0, 0, 0) scale(1.06);
     }
     18% {
-      filter: saturate(2.05) contrast(1.2) brightness(1.14) hue-rotate(28deg);
+      opacity: 0.14;
+      transform: translate3d(0, 0, 0) scale(1.02);
     }
-    32% {
-      filter: saturate(1.75) contrast(1.14) brightness(1.1) hue-rotate(-14deg);
+    34% {
+      opacity: 0.72;
+      transform: translate3d(0, 0, 0) scale(1.05);
     }
-    48% {
-      filter: saturate(1.42) contrast(1.08) brightness(1.06) hue-rotate(8deg);
-    }
-    70% {
-      filter: saturate(1.18) contrast(1.03) brightness(1.02) hue-rotate(0deg);
+    62% {
+      opacity: 0.22;
+      transform: translate3d(0, 0, 0) scale(1.01);
     }
     100% {
-      filter: saturate(1) contrast(1) brightness(1) hue-rotate(0deg);
+      opacity: 0;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+  }
+
+  @keyframes energyCoolBurst {
+    0%,
+    10% {
+      opacity: 0;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    20% {
+      opacity: 0.88;
+      transform: translate3d(0, 0, 0) scale(1.07);
+    }
+    36% {
+      opacity: 0.18;
+      transform: translate3d(0, 0, 0) scale(1.02);
+    }
+    50% {
+      opacity: 0.56;
+      transform: translate3d(0, 0, 0) scale(1.04);
+    }
+    100% {
+      opacity: 0;
+      transform: translate3d(0, 0, 0) scale(1);
     }
   }
 
@@ -3129,44 +3188,36 @@ const maskCssUrl = `url(${evento.assets.riverMask})`;
     }
   }
 
-  @keyframes jaguarDropGlow {
+  @keyframes jaguarDropKick {
     0% {
-      filter: drop-shadow(0 8px 14px rgba(27, 56, 44, 0.24));
+      transform: scale3d(1, 1, 1);
     }
-    12% {
-      filter:
-        drop-shadow(0 10px 22px rgba(27, 56, 44, 0.4))
-        drop-shadow(0 0 38px rgba(214, 122, 42, 0.95))
-        saturate(1.75)
-        brightness(1.16);
+    14% {
+      transform: scale3d(1.09, 1.09, 1);
     }
     32% {
-      filter:
-        drop-shadow(0 8px 18px rgba(27, 56, 44, 0.32))
-        drop-shadow(0 0 26px rgba(143, 199, 176, 0.85))
-        saturate(1.35);
+      transform: scale3d(0.97, 0.97, 1);
+    }
+    48% {
+      transform: scale3d(1.04, 1.04, 1);
     }
     100% {
-      filter: drop-shadow(0 8px 14px rgba(27, 56, 44, 0.24));
+      transform: scale3d(1, 1, 1);
     }
   }
 
   @keyframes orbDropBurst {
     0% {
-      transform: translate(-50%, -50%) scale(1);
+      transform: translate(-50%, -50%) scale3d(1, 1, 1);
     }
     12% {
-      transform: translate(-50%, -50%) scale(1.22);
-      box-shadow:
-        0 0 60px rgba(255, 252, 232, 1),
-        0 0 110px rgba(143, 199, 176, 0.95),
-        0 0 140px rgba(214, 122, 42, 0.75);
+      transform: translate(-50%, -50%) scale3d(1.26, 1.26, 1);
     }
     35% {
-      transform: translate(-50%, -50%) scale(1.08);
+      transform: translate(-50%, -50%) scale3d(1.08, 1.08, 1);
     }
     100% {
-      transform: translate(-50%, -50%) scale(1);
+      transform: translate(-50%, -50%) scale3d(1, 1, 1);
     }
   }
 
